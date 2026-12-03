@@ -16,9 +16,9 @@
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
         rel="stylesheet" />
 
-  <script type="module" crossorigin src="/assets/auth-PEiDEKAd.js"></script>
-  <script type="module" crossorigin src="/assets/demo-data-DXcLt-g2.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-DgWIa-jW.css">
+  <script type="module" crossorigin src="/assets/auth-DZpucRcC.js"></script>
+  <script type="module" crossorigin src="/assets/demo-data-Dy0n34l-.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/style-BALc7HzF.css">
 </head>
 
 <body class="bg-white text-slate-900 font-['Outfit'] antialiased pt-16">
@@ -189,6 +189,29 @@
                         <div class="flex items-center gap-3 font-bold text-slate-700">
                             <span class="material-symbols-outlined text-slate-400">security</span> Smart Security
                         </div>
+                    </div>
+                </section>
+
+                <!-- Nearby recommendations -->
+                <section id="recommended-listings-section" class="mt-10 pt-8 border-t border-slate-100" aria-labelledby="recommended-listings-title">
+                    <div class="flex items-end justify-between gap-4 mb-5">
+                        <div>
+                            <h3 id="recommended-listings-title" class="text-2xl font-black text-slate-900">Recommended Listings</h3>
+                            <p id="recommended-listings-subtitle" class="mt-1 text-sm font-medium text-slate-500">Similar homes picked for you</p>
+                        </div>
+                        <div id="recommended-listings-controls" class="hidden shrink-0 items-center gap-2">
+                            <button type="button" id="recommended-listings-prev" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Previous recommended listings">
+                                <span class="material-symbols-outlined">chevron_left</span>
+                            </button>
+                            <button type="button" id="recommended-listings-next" class="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-slate-400 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40" aria-label="Next recommended listings">
+                                <span class="material-symbols-outlined">chevron_right</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="recommended-listings-track" class="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-3" aria-live="polite">
+                        <div class="w-full shrink-0 snap-start sm:w-[calc(50%-8px)] xl:w-[calc(33.333%-11px)]"><div class="overflow-hidden rounded-2xl border border-slate-100 bg-white"><div class="h-40 animate-pulse bg-slate-100"></div><div class="space-y-3 p-4"><div class="h-4 w-2/3 animate-pulse rounded bg-slate-100"></div><div class="h-3 w-1/2 animate-pulse rounded bg-slate-100"></div><div class="h-5 w-1/3 animate-pulse rounded bg-slate-100"></div></div></div></div>
+                        <div class="hidden w-full shrink-0 snap-start sm:block sm:w-[calc(50%-8px)] xl:w-[calc(33.333%-11px)]"><div class="overflow-hidden rounded-2xl border border-slate-100 bg-white"><div class="h-40 animate-pulse bg-slate-100"></div><div class="space-y-3 p-4"><div class="h-4 w-2/3 animate-pulse rounded bg-slate-100"></div><div class="h-3 w-1/2 animate-pulse rounded bg-slate-100"></div><div class="h-5 w-1/3 animate-pulse rounded bg-slate-100"></div></div></div></div>
+                        <div class="hidden w-full shrink-0 snap-start xl:block xl:w-[calc(33.333%-11px)]"><div class="overflow-hidden rounded-2xl border border-slate-100 bg-white"><div class="h-40 animate-pulse bg-slate-100"></div><div class="space-y-3 p-4"><div class="h-4 w-2/3 animate-pulse rounded bg-slate-100"></div><div class="h-3 w-1/2 animate-pulse rounded bg-slate-100"></div><div class="h-5 w-1/3 animate-pulse rounded bg-slate-100"></div></div></div></div>
                     </div>
                 </section>
 

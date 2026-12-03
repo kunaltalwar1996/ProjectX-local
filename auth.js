@@ -1190,7 +1190,6 @@ function initAppPage() {
                     submitBtn.innerHTML = '<span class="material-symbols-outlined text-lg">verified_user</span>Verify code and reset password';
                 }
             });
-        }
 
         function resetRoleTabs() {
             roleButtons.forEach(b => {

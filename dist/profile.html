@@ -60,10 +60,10 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
   </style>
-  <script type="module" crossorigin src="/assets/profile-DNlygS3x.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/auth-PEiDEKAd.js">
-  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-MIFfQJ7l.js">
-  <link rel="stylesheet" crossorigin href="/assets/style-DgWIa-jW.css">
+  <script type="module" crossorigin src="/assets/profile-PAlAkUyt.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/auth-DZpucRcC.js">
+  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-BJmB5Uj9.js">
+  <link rel="stylesheet" crossorigin href="/assets/style-BALc7HzF.css">
 </head>
 
 <body class="estate-admin-theme bg-background text-on-background font-['Outfit'] antialiased min-h-screen flex flex-col">
@@ -149,6 +149,12 @@
             Buyer
           </span>
         </div>
+
+        <section id="profile-rating-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" aria-label="Profile ratings">
+          <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Ratings</h3>
+          <div class="flex items-center gap-2"><span id="profile-rating-average" class="text-3xl font-black text-slate-900">0.0</span><span id="profile-rating-stars" class="text-amber-500 text-xl" aria-label="0 out of 5 stars">☆☆☆☆☆</span><span id="profile-rating-total" class="text-sm text-slate-500">(0)</span></div>
+          <div id="profile-rating-breakdown" class="mt-4 space-y-2"></div>
+        </section>
 
         <!-- Stats Card -->
         <div id="activity-card" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
