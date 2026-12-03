@@ -1144,21 +1144,21 @@ function initAppPage() {
             };
 
             forgotPasswordBtn?.addEventListener('click', openReset);
-            document.getElementById('password-reset-close').addEventListener('click', closeReset);
-            document.getElementById('password-reset-cancel').addEventListener('click', closeReset);
-            resetModal.addEventListener('click', event => { if (event.target === resetModal) closeReset(); });
+            document.getElementById('password-reset-close')?.addEventListener('click', closeReset);
+            document.getElementById('password-reset-cancel')?.addEventListener('click', closeReset);
+            resetModal?.addEventListener('click', event => { if (event.target === resetModal) closeReset(); });
             document.addEventListener('keydown', event => {
-                if (event.key === 'Escape' && !resetModal.classList.contains('hidden')) closeReset();
+                if (event.key === 'Escape' && resetModal && !resetModal.classList.contains('hidden')) closeReset();
             });
-            document.getElementById('password-reset-change-email').addEventListener('click', () => {
+            document.getElementById('password-reset-change-email')?.addEventListener('click', () => {
                 resetStage();
                 setResetMessage('');
                 emailInput.focus();
             });
-            requestForm.addEventListener('submit', event => { event.preventDefault(); requestCode(false); });
-            resendBtn.addEventListener('click', () => requestCode(true));
-            otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6); });
-            completeForm.addEventListener('submit', async event => {
+            requestForm?.addEventListener('submit', event => { event.preventDefault(); requestCode(false); });
+            resendBtn?.addEventListener('click', () => requestCode(true));
+            otpInput?.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6); });
+            completeForm?.addEventListener('submit', async event => {
                 event.preventDefault();
                 const email = emailInput.value.trim().toLowerCase();
                 const otp = otpInput.value.trim();
@@ -1193,6 +1193,7 @@ function initAppPage() {
 
         function resetRoleTabs() {
             roleButtons.forEach(b => {
+                b.className = 'flex-1 py-2.5 px-3 text-center text-[10px] font-black uppercase tracking-widest rounded-lg role-tab-inactive hover:text-slate-900 transition-colors';
                 b.setAttribute('aria-pressed', 'false');
             });
         }
