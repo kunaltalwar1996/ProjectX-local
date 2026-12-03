@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>My Profile â€” ProjectX</title>
+  <meta name="description" content="Manage your ProjectX buyer profile, personal details, and preferences." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/auth.js"></script>
+  <style>
+    ::-webkit-scrollbar { display: none; }
+    * { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .profile-input {
+      width: 100%;
+      padding: 12px 18px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: #0f172a;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .profile-input:focus {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(15,23,42,0.06);
+    }
+    .profile-input:disabled {
+      background: #f1f5f9;
+      color: #64748b;
+      cursor: default;
+    }
+    .profile-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .avatar-ring {
+      background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      transition: box-shadow 0.2s;
+    }
+    .stat-card:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+  </style>
+</head>
+
+<body class="estate-admin-theme bg-background text-on-background font-['Outfit'] antialiased min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <nav class="fixed top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm h-16 flex items-center">
+    <div class="max-w-[1280px] mx-auto px-6 w-full flex items-center justify-between gap-8">
+      <!-- Brand -->
+      <div class="flex items-center gap-2">
+        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">ProjectX</a>
+      </div>
+      <!-- Navigation Links -->
+      <div class="hidden md:flex items-center gap-8" id="nav-links-container">
+        <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
+          href="/map.html">Search Your Home</a>
+
+        <!-- Services Dropdown -->
+        <div class="relative group">
+          <button class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1 flex items-center gap-1">
+            Services
+            <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          </button>
+          <div class="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+              <span class="material-symbols-outlined text-[18px] text-slate-400">sell</span>
+              Sell Property
+            </a>
+            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors border-t border-slate-100">
+              <span class="material-symbols-outlined text-[18px] text-slate-400">home</span>
+              Rent Your Property
+            </a>
+          </div>
+        </div>
+
+        <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
+          href="/brokers.html">Top Brokers</a>
+      </div>
+      <!-- Trailing Actions -->
+      <div class="flex items-center gap-4">
+        <button class="text-slate-900 hover:text-slate-600 transition-colors" title="My Profile">
+          <span class="material-symbols-outlined text-[24px]">account_circle</span>
+        </button>
+        <button class="bg-slate-900 text-white px-5 py-2 rounded-lg font-bold text-xs hover:bg-slate-800 transition-colors uppercase tracking-wider ml-2">
+          Dashboard
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <main class="flex-1 max-w-container-max mx-auto w-full px-6 md:px-10 pt-28 pb-16">
+
+    <!-- Page Header -->
+    <div class="mb-10">
+      <a id="back-link" href="/index.html" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-900 transition-colors text-sm font-medium mb-6 group">
+        <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+        Back to Home
+      </a>
+      <h1 class="heading-xl tracking-tight">My Profile</h1>
+      <p class="text-slate-500 mt-1 font-medium">Manage your personal information and account settings.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Left: Avatar & Stats -->
+      <div class="lg:col-span-1 space-y-6">
+
+        <!-- Avatar Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 flex flex-col items-center text-center shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div id="avatar-container" class="avatar-ring w-24 h-24 rounded-full flex items-center justify-center mb-5 shadow-lg relative overflow-hidden group cursor-pointer">
+            <span id="avatar-initials" class="text-3xl font-black text-white tracking-tight">?</span>
+            <img id="avatar-img" class="w-full h-full object-cover hidden" src="" alt="Profile Picture" />
+            <!-- Camera Overlay (only visible on hover for owner) -->
+            <div id="avatar-hover-overlay" class="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hidden">
+              <span class="material-symbols-outlined text-white text-[24px]">photo_camera</span>
+            </div>
+          </div>
+          <input type="file" id="avatar-file-input" class="hidden" accept="image/*" />
+          <h2 id="profile-display-name" class="text-xl font-black text-slate-900 mb-1">â€”</h2>
+          <p id="profile-display-email" class="text-sm text-slate-400 font-medium mb-4">â€”</p>
+          <span id="profile-display-role" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-widest rounded-full px-3 py-1.5">
+            <span class="material-symbols-outlined text-[14px]">verified_user</span>
+            Buyer
+          </span>
+        </div>
+
+        <section id="profile-rating-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" aria-label="Profile ratings">
+          <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Ratings</h3>
+          <div class="flex items-center gap-2"><span id="profile-rating-average" class="text-3xl font-black text-slate-900">0.0</span><span id="profile-rating-stars" class="text-amber-500 text-xl" aria-label="0 out of 5 stars">☆☆☆☆☆</span><span id="profile-rating-total" class="text-sm text-slate-500">(0)</span></div>
+          <div id="profile-rating-breakdown" class="mt-4 space-y-2"></div>
+        </section>
+
+        <!-- Stats Card -->
+        <div id="activity-card" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Activity</h3>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-500 font-medium flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-slate-400">favorite</span>
+                Saved Listings
+              </span>
+              <span id="stat-saved" class="text-sm font-black text-slate-900">0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-500 font-medium flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-slate-400">mail</span>
+                Inquiries Sent
+              </span>
+              <span id="stat-inquiries" class="text-sm font-black text-slate-900">0</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-slate-500 font-medium flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px] text-slate-400">calendar_month</span>
+                Member Since
+              </span>
+              <span id="stat-joined" class="text-sm font-black text-slate-900">â€”</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="bg-white rounded-2xl border border-red-100 p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <h3 class="text-xs font-black uppercase tracking-widest text-red-400 mb-4">Account</h3>
+          <button id="logout-btn" class="w-full btn-secondary hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-sm font-bold gap-2 py-3 active:scale-[0.98]">
+            <span class="material-symbols-outlined text-[18px]">logout</span>
+            Sign Out
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Right: Edit Form -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- Personal Info -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div class="flex items-center justify-between mb-8">
+            <div>
+              <h3 class="heading-md">Personal Information</h3>
+              <p class="text-sm text-slate-400 font-medium mt-0.5">Your name and contact details</p>
+            </div>
+            <button id="edit-toggle-btn" class="btn-secondary gap-2 py-2 px-4 text-sm font-bold">
+              <span class="material-symbols-outlined text-[16px]" id="edit-icon">edit</span>
+              <span id="edit-btn-text">Edit</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="profile-label" for="field-name">Full Name: </label>
+              <input class="profile-input" id="field-name" type="text" placeholder="Your full name" disabled />
+            </div>
+            <div>
+              <label class="profile-label" for="field-email">Email Address: </label>
+              <input class="profile-input" id="field-email" type="email" placeholder="you@example.com" disabled />
+            </div>
+            <div>
+              <label class="profile-label" for="field-phone">Phone Number: </label>
+              <input class="profile-input" id="field-phone" type="tel" placeholder="+91 98765 43210" disabled />
+            </div>
+            <div>
+              <label class="profile-label" for="field-city">City: </label>
+              <div class="relative">
+                <input class="profile-input" id="field-city" type="text" placeholder="e.g. Mumbai" disabled autocomplete="off" />
+                <div id="field-city-results" class="absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-slate-200 hidden flex-col max-h-48 overflow-y-auto z-50"></div>
+              </div>
+            </div>
+            <div class="md:col-span-2">
+              <label class="profile-label" for="field-bio">About: </label>
+              <textarea class="profile-input resize-none h-24" id="field-bio" placeholder="A short bio about yourself..." disabled></textarea>
+            </div>
+          </div>
+
+          <div id="save-actions" class="hidden mt-8 flex gap-3">
+            <button id="save-btn" class="flex-1 btn-primary py-3.5 text-xs uppercase tracking-widest active:scale-[0.98]">
+              Save Changes
+            </button>
+            <button id="cancel-btn" class="px-6 py-3.5 btn-secondary text-sm">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <!-- Preferences -->
+        <div id="buyer-preferences-card" class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
+          <div class="mb-6">
+            <h3 class="heading-md">Preferences</h3>
+            <p class="text-sm text-slate-400 font-medium mt-0.5">Your property search preferences</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="profile-label" for="pref-type">Property Type</label>
+              <select class="profile-input" id="pref-type">
+                <option value="">No preference</option>
+                <option value="Apartment/ High Rise">Apartment/ High Rise</option>
+                <option value="Builder Floor/ Low Rise">Builder Floor/ Low Rise</option>
+                <option value="Bungalow/ Villa">Bungalow/ Villa</option>
+                <option value="Office/Commercial">Office/Commercial</option>
+              </select>
+            </div>
+            <div>
+              <label class="profile-label" for="pref-budget">Max Budget</label>
+              <select class="profile-input" id="pref-budget">
+                <option value="">No preference</option>
+                <option value="50">Up to â‚¹50 Lakhs</option>
+                <option value="100">Up to â‚¹1 Crore</option>
+                <option value="200">Up to â‚¹2 Crores</option>
+                <option value="500">Up to â‚¹5 Crores</option>
+                <option value="999">â‚¹5 Crores+</option>
+              </select>
+            </div>
+            <div>
+              <label class="profile-label" for="pref-intent">Intent</label>
+              <select class="profile-input" id="pref-intent">
+                <option value="">Not specified</option>
+                <option value="buy">Looking to Buy</option>
+                <option value="rent">Looking to Rent</option>
+                <option value="invest">Investment</option>
+              </select>
+            </div>
+            <div>
+              <label class="profile-label" for="pref-bhk">BHK Preference</label>
+              <select class="profile-input" id="pref-bhk">
+                <option value="">No preference</option>
+                <option value="1">1 BHK</option>
+                <option value="2">2 BHK</option>
+                <option value="3">3 BHK</option>
+                <option value="4">4+ BHK</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-6">
+            <button id="save-prefs-btn" class="btn-primary py-3 px-6 text-sm gap-2">
+              <span class="material-symbols-outlined text-[16px]">save</span>
+              Save Preferences
+            </button>
+          </div>
+        </div>
+
+        <!-- Professional Information (Broker specific) -->
+        <div id="broker-professional-card" class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 hidden">
+          <div class="mb-6">
+            <h3 class="heading-md">Professional Information</h3>
+            <p class="text-sm text-slate-400 font-medium mt-0.5">Your agency and operation details</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label class="profile-label" for="field-agency">Agency Name</label>
+              <input class="profile-input" id="field-agency" type="text" placeholder="e.g. Premier Realty" />
+            </div>
+            <div>
+              <label class="profile-label" for="field-experience">Years of Experience</label>
+              <input class="profile-input" id="field-experience" type="number" placeholder="e.g. 5" min="0" max="32767" step="1" inputmode="numeric" />
+            </div>
+            <div class="md:col-span-2">
+              <fieldset>
+                <legend class="profile-label">Areas of Operation</legend>
+                <p class="text-xs text-slate-400 font-medium mb-3">Select every location where you actively serve clients.</p>
+                <div id="areas-of-operation-options" class="grid grid-cols-2 md:grid-cols-3 gap-3" aria-describedby="areas-of-operation-help">
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Gurugram" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Gurugram
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Faridabad" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Faridabad
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Mumbai" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Mumbai
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Noida" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Noida
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Ghaziabad" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Ghaziabad
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Delhi" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Delhi
+                  </label>
+                </div>
+                <span id="areas-of-operation-help" class="sr-only">Choose zero or more approved areas of operation.</span>
+              </fieldset>
+            </div>
+          </div>
+          <div class="mt-6">
+            <button id="save-prof-btn" class="btn-primary py-3 px-6 text-sm gap-2">
+              <span class="material-symbols-outlined text-[16px]">save</span>
+              Save Professional Info
+            </button>
+          </div>
+        </div>
+
+        <!-- Broker Identity Verification (Broker specific) -->
+        <div id="broker-identity-card" class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 hidden">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h3 class="heading-md">Broker Identity Verification</h3>
+                <span id="identity-status-pill" class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-slate-100 text-slate-700">
+                  Not Submitted
+                </span>
+              </div>
+              <p class="text-sm text-slate-400 font-medium mt-0.5">Submit official government identification to earn the Verified Broker badge.</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Status / Rejection Box -->
+          <div id="identity-status-box" class="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700">
+            Loading verification status…
+          </div>
+
+          <!-- Verification Upload Form -->
+          <form id="identity-upload-form" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="profile-label" for="identity-doc-type">Document Type</label>
+                <select id="identity-doc-type" class="profile-input">
+                  <option value="Aadhaar">Aadhaar Card</option>
+                  <option value="Passport">Passport</option>
+                </select>
+              </div>
+              <div>
+                <label class="profile-label" for="identity-file-input">Document File</label>
+                <input type="file" id="identity-file-input" accept=".pdf,.jpeg,.jpg,.png,application/pdf,image/jpeg,image/png" class="profile-input text-xs pt-2.5" />
+                <p class="mt-1 text-xs text-slate-400">Accepted: PDF, JPEG, PNG (max 10 MB). Stored securely in private document storage.</p>
+              </div>
+            </div>
+
+            <!-- Upload progress bar -->
+            <div id="identity-upload-progress" class="hidden space-y-1.5 pt-2">
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <span id="identity-progress-text">Uploading…</span>
+                <span id="identity-progress-pct">0%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div id="identity-progress-bar" class="h-full bg-indigo-600 transition-all duration-300 w-0"></div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button id="btn-submit-identity" type="submit" class="btn-primary py-3 px-6 text-sm gap-2">
+                <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                <span id="btn-submit-identity-text">Submit for Verification</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+
+        <!-- Broker Actions Placeholder -->
+        <div id="broker-actions-container" class="space-y-6"></div>
+
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { supabase } from './lib/supabase.js';
+    import { getWishlistListings, setWishlistListing } from './lib/wishlist.js';
+    import { listingAgeBadgeMarkup } from './lib/listing-card-presentation.js';
+    import {
+      getOwnVerificationStatus,
+      submitBrokerIdentityDocument,
+      validateIdentityFile
+    } from './lib/broker-identity-service.js';
+
+    const STORAGE_KEY = 'buyerProfile';
+    let currentProfile = null;
+    const APPROVED_AREAS_OF_OPERATION = Object.freeze([
+      'Gurugram', 'Faridabad', 'Mumbai', 'Noida', 'Ghaziabad', 'Delhi'
+    ]);
+
+    function normalizeProfessionalDetails(details) {
+      const areas = Array.isArray(details?.areas_of_operation)
+        ? [...new Set(details.areas_of_operation.filter(area => APPROVED_AREAS_OF_OPERATION.includes(area)))]
+        : [];
+
+      return {
+        agency_name: typeof details?.agency_name === 'string' ? details.agency_name : '',
+        years_experience: Number.isInteger(details?.years_experience) ? details.years_experience : null,
+        areas_of_operation: areas
+      };
+    }
+
+    function setAreasOfOperation(areas = []) {
+      const selected = new Set(areas);
+      document.querySelectorAll('input[name="areas-of-operation"]').forEach(input => {
+        input.checked = selected.has(input.value);
+      });
+    }
+
+    // Updated loadBrokerProfessionalDetails with explicit error handling
+    async function loadBrokerProfessionalDetails(brokerId) {
+      const { data, error } = await supabase
+        .from('broker_public_details')
+        .select('agency_name, years_experience, areas_of_operation')
+        .eq('broker_id', brokerId)
+        .maybeSingle();
+
+      if (error) {
+        // Propagate the error to the caller so UI can handle it
+        console.warn('Error loading professional details:', error);
+        throw error;
+      }
+
+      // data may be null when no record exists – treat as empty details
+      return normalizeProfessionalDetails(data);
+    }
+
+    function loadLocalProfile() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const name = localStorage.getItem('userName') || saved.name || '';
+      const email = saved.email || '';
+
+      return {
+        name,
+        email,
+        phone: saved.phone || '',
+        city: saved.city || '',
+        bio: saved.bio || '',
+        avatarUrl: saved.avatarUrl || '',
+        joinedAt: saved.joinedAt || new Date().toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }),
+        savedCount: saved.savedCount || 0,
+        inquiriesCount: saved.inquiriesCount || 0,
+        prefs: saved.prefs || {},
+        role: saved.role || localStorage.getItem('role') || 'Buyer',
+        isOwnProfile: true,
+        viewerRole: localStorage.getItem('role') || 'Guest'
+      };
+    }
+
+    async function loadProfile(targetUserId = null) {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          window.navigateTo('/login.html');
+          return null;
+        }
+
+        const isOwnProfile = !targetUserId || targetUserId === session.user.id;
+        const queryUserId = isOwnProfile ? session.user.id : targetUserId;
+
+        let viewerRole = localStorage.getItem('role') || 'Guest';
+        const { data: viewerProfile } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', session.user.id)
+          .single();
+        if (viewerProfile && viewerProfile.role) {
+          viewerRole = viewerProfile.role;
+        }
+
+        const isStaffViewer = viewerRole === 'Admin' || viewerRole === 'Employee';
+        const ownProfileFields = 'id, full_name, role, phone, city, bio, preferences, avatar_url, updated_at';
+        const staffProfileFields = 'id, full_name, role, phone, city, bio, avatar_url, updated_at';
+
+        let profile = null;
+        if (isOwnProfile) {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select(ownProfileFields)
+            .eq('id', session.user.id)
+            .single();
+          if (error) {
+            console.warn('Error fetching profile from database:', error);
+            return loadLocalProfile();
+          }
+          profile = data;
+        } else if (isStaffViewer) {
+          const { data, error } = await supabase
+            .from('profiles')
+            .select(staffProfileFields)
+            .eq('id', queryUserId)
+            .single();
+          if (error) {
+            console.warn('Error fetching profile from database:', error);
+            return null;
+          }
+          profile = data;
+        } else {
+          const { data: brokerRows } = await supabase.rpc('get_public_broker_identity', {
+            p_broker_id: queryUserId
+          });
+          const broker = Array.isArray(brokerRows) ? brokerRows[0] : brokerRows;
+          if (broker) {
+            profile = {
+              id: broker.id,
+              full_name: broker.full_name,
+              avatar_url: broker.avatar_url,
+              role: 'Broker',
+              phone: '',
+              city: '',
+              bio: '',
+              preferences: {},
+              updated_at: null
+            };
+          } else {
+            const { data: relatedRows } = await supabase.rpc('get_related_profile_identities', {
+              p_ids: [queryUserId]
+            });
+            const related = Array.isArray(relatedRows) ? relatedRows[0] : relatedRows;
+            if (!related) {
+              return null;
+            }
+            profile = {
+              id: related.id,
+              full_name: related.full_name,
+              avatar_url: related.avatar_url,
+              role: 'Buyer',
+              phone: '',
+              city: '',
+              bio: '',
+              preferences: {},
+              updated_at: null
+            };
+          }
+        }
+
+        const professionalDetails = isOwnProfile && profile.role === 'Broker'
+          ? await loadBrokerProfessionalDetails(session.user.id)
+          : null;
+
+        // Fetch dynamic stats from database
+        let inquiriesCount = 0;
+        if (profile.role === 'Buyer') {
+          try {
+            const { count, error: countErr } = await supabase
+              .from('inquiries')
+              .select('*', { count: 'exact', head: true })
+              .eq('buyer_id', queryUserId);
+            if (!countErr && count !== null) {
+              inquiriesCount = count;
+            }
+          } catch (cErr) {
+            console.error('Error fetching inquiries count:', cErr);
+          }
+        } else if (profile.role === 'Broker') {
+          try {
+            const { count, error: countErr } = await supabase
+              .from('listings')
+              .select('*', { count: 'exact', head: true })
+              .eq('broker_id', queryUserId);
+            if (!countErr && count !== null) {
+              inquiriesCount = count; // Let's use listings count for brokers
+            }
+          } catch (cErr) {
+            console.error('Error fetching listings count:', cErr);
+          }
+        }
+
+        // Wishlist count comes from the authenticated profile row.
+        let savedCount = isOwnProfile && Array.isArray(profile.wishlist) ? profile.wishlist.length : 0;
+        if (profile.role === 'Broker') {
+          // If viewing or owning broker, savedCount is inquiries received!
+          try {
+            const { count, error: countErr } = await supabase
+              .from('inquiries')
+              .select('*', { count: 'exact', head: true })
+              .eq('broker_id', queryUserId);
+            if (!countErr && count !== null) {
+              savedCount = count; // Inquiries received (Total Leads)
+            }
+          } catch (cErr) {
+            console.error('Error fetching inquiries count:', cErr);
+          }
+        }
+
+        let joinedAt = 'May 2026';
+        if (profile.updated_at) {
+          joinedAt = new Date(profile.updated_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+        } else if (isOwnProfile && session.user.created_at) {
+          joinedAt = new Date(session.user.created_at).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+        }
+
+        const buyerProfile = {
+          name: profile.full_name || '',
+          email: isOwnProfile ? session.user.email : 'Confidential',
+          phone: profile.phone || '',
+          city: profile.city || '',
+          bio: profile.bio || '',
+          avatarUrl: profile.avatar_url || '',
+          joinedAt: joinedAt,
+          savedCount: savedCount,
+          inquiriesCount: inquiriesCount,
+          prefs: profile.preferences || {},
+          professionalDetails: professionalDetails,
+          role: profile.role || 'Buyer',
+          isOwnProfile: isOwnProfile,
+          viewerRole: viewerRole
+        };
+
+        const { data: summaries, error: ratingError } = await supabase.rpc('get_profile_rating_summary', { p_profile_id: queryUserId });
+        if (ratingError) {
+          console.error('Could not load profile ratings:', ratingError);
+          // Fall back to the participant-readable ratings table if the summary RPC
+          // has not been deployed (or its schema cache is stale).
+          const { data: ratings, error: ratingsError } = await supabase
+            .from('transaction_ratings')
+            .select('rating')
+            .eq('ratee_id', queryUserId);
+          if (ratingsError) {
+            console.error('Could not load rating rows:', ratingsError);
+          } else {
+            const counts = [1, 2, 3, 4, 5].map(star => ratings.filter(row => Number(row.rating) === star).length);
+            const total = ratings.length;
+            buyerProfile.ratingSummary = {
+              average_rating: total ? Math.round(ratings.reduce((sum, row) => sum + Number(row.rating), 0) / total * 10) / 10 : 0,
+              total_ratings: total,
+              one_star: counts[0], two_star: counts[1], three_star: counts[2],
+              four_star: counts[3], five_star: counts[4]
+            };
+          }
+        } else {
+          buyerProfile.ratingSummary = Array.isArray(summaries) ? summaries[0] : summaries;
+        }
+
+        if (isOwnProfile) {
+          // Cache back
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(buyerProfile));
+          if (buyerProfile.name) {
+            localStorage.setItem('userName', buyerProfile.name);
+          }
+          if (buyerProfile.avatarUrl) {
+            localStorage.setItem(`broker_avatar_${session.user.id}`, buyerProfile.avatarUrl);
+          }
+          if (buyerProfile.role === 'Broker') {
+            window.dispatchEvent(new CustomEvent('brokerProfileUpdated', {
+              detail: {
+                name: buyerProfile.name,
+                avatarUrl: buyerProfile.avatarUrl,
+                userId: session.user.id
+              }
+            }));
+          }
+        }
+
+        return buyerProfile;
+      } catch (err) {
+        console.error('Failed to load profile:', err);
+        return targetUserId ? null : loadLocalProfile();
+      }
+    }
+
+    async function populateBrokerListings(buyerId, buyerName) {
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) return;
+        
+        const { data: listings, error } = await supabase
+          .from('listings')
+          .select('id, title')
+          .eq('broker_id', session.user.id)
+          .order('created_at', { ascending: false });
+
+        const selectEl = document.getElementById('broker-assign-listing');
+        if (!selectEl) return;
+
+        if (error) {
+          console.error('Error fetching broker listings:', error);
+          selectEl.innerHTML = '<option value="">Error loading listings</option>';
+          return;
+        }
+
+        if (!listings || listings.length === 0) {
+          selectEl.innerHTML = '<option value="">No listings available to assign</option>';
+          return;
+        }
+
+        selectEl.innerHTML = '<option value="">Select listing...</option>' + 
+          listings.map(l => `<option value="${l.id}">${l.title}</option>`).join('');
+      } catch (err) {
+        console.error('Failed to populate broker listings:', err);
+      }
+    }
+
+    function convertToDisplayField(id, value, isTextarea = false) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      
+      const displayDiv = document.createElement('div');
+      displayDiv.className = isTextarea
+        ? 'w-full py-3.5 px-5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900 min-h-[96px] block whitespace-pre-wrap leading-relaxed'
+        : 'w-full py-3.5 px-5 bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900 min-h-[50px] flex items-center';
+      
+      displayDiv.textContent = value || 'â€”';
+      displayDiv.id = id;
+      
+      el.parentNode.replaceChild(displayDiv, el);
+    }
+
+    function getWhatsAppUrl(phone, fullName, isBrokerText) {
+      if (!phone) return null;
+      
+      // Strip all non-numeric characters
+      const cleanDigits = phone.replace(/\D/g, '');
+      if (!cleanDigits) return null;
+      
+      // Remove leading country code 91 or 0
+      let rawNumber = cleanDigits;
+      if (rawNumber.startsWith('91') && rawNumber.length > 10) {
+        rawNumber = rawNumber.slice(2);
+      } else if (rawNumber.startsWith('0')) {
+        rawNumber = rawNumber.slice(1);
+      }
+      
+      // Standard 10-digit number check (or at least close)
+      if (rawNumber.length < 10) {
+        return null;
+      }
+      
+      const formattedNumber = `91${rawNumber}`;
+      const text = isBrokerText
+        ? `Hi ${fullName}, I am a broker from ProjectX reaching out regarding your property inquiry.`
+        : `Hi ${fullName}, I found your profile on ProjectX and would like to discuss a property.`;
+        
+      return `https://wa.me/${formattedNumber}?text=${encodeURIComponent(text)}`;
+    }
+
+    function renderProfile(profile) {
+      if (!profile) return;
+      currentProfile = profile;
+      const initials = profile.name
+        ? profile.name.trim().split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase()
+        : '?';
+
+      const avatarInitials = document.getElementById('avatar-initials');
+      const avatarImg = document.getElementById('avatar-img');
+      const hoverOverlay = document.getElementById('avatar-hover-overlay');
+
+      if (profile.avatarUrl) {
+        if (avatarInitials) avatarInitials.classList.add('hidden');
+        if (avatarImg) {
+          avatarImg.src = profile.avatarUrl;
+          avatarImg.classList.remove('hidden');
+        }
+      } else {
+        if (avatarInitials) {
+          avatarInitials.textContent = initials;
+          avatarInitials.classList.remove('hidden');
+        }
+        if (avatarImg) avatarImg.classList.add('hidden');
+      }
+
+      if (hoverOverlay) {
+        if (profile.isOwnProfile) {
+          hoverOverlay.classList.remove('hidden');
+        } else {
+          hoverOverlay.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('profile-display-name').textContent = profile.name || 'New User';
+      document.getElementById('profile-display-email').textContent = profile.email || 'No email set';
+      const ratingCard = document.getElementById('profile-rating-card');
+      const ratingSummary = profile.ratingSummary;
+      if (ratingCard) {
+        ratingCard.classList.remove('hidden');
+        const average = Number(ratingSummary?.average_rating || 0);
+        document.getElementById('profile-rating-average').textContent = average.toFixed(1);
+        const roundedStars = Math.round(average);
+        const stars = document.getElementById('profile-rating-stars');
+        stars.textContent = `${'★'.repeat(roundedStars)}${'☆'.repeat(5 - roundedStars)}`;
+        stars.setAttribute('aria-label', `${average.toFixed(1)} out of 5 stars`);
+        document.getElementById('profile-rating-total').textContent = `(${Number(ratingSummary?.total_ratings || 0)})`;
+        const counts = [ratingSummary?.one_star, ratingSummary?.two_star, ratingSummary?.three_star, ratingSummary?.four_star, ratingSummary?.five_star].map(value => Number(value || 0));
+        const total = Number(ratingSummary?.total_ratings || 0);
+        document.getElementById('profile-rating-breakdown').innerHTML = counts.map((count, index) => {
+          const stars = index + 1;
+          const pct = total ? Math.round(count * 100 / total) : 0;
+          return `<div class="flex items-center gap-2 text-xs text-slate-500"><span class="w-8">${stars} ★</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-amber-400" style="width:${pct}%"></div></div><span class="w-9 text-right">${pct}%</span></div>`;
+        }).join('');
+      }
+
+      // Load form fields if elements are still input/textarea (i.e. not yet converted to display divs)
+      const fieldName = document.getElementById('field-name');
+      if (fieldName && fieldName.tagName !== 'DIV') fieldName.value = profile.name;
+      
+      const fieldEmail = document.getElementById('field-email');
+      if (fieldEmail && fieldEmail.tagName !== 'DIV') fieldEmail.value = profile.email;
+      
+      const fieldPhone = document.getElementById('field-phone');
+      if (fieldPhone && fieldPhone.tagName !== 'DIV') fieldPhone.value = profile.phone;
+      
+      const fieldCity = document.getElementById('field-city');
+      if (fieldCity && fieldCity.tagName !== 'DIV') fieldCity.value = profile.city;
+      
+      const fieldBio = document.getElementById('field-bio');
+      if (fieldBio && fieldBio.tagName !== 'DIV') fieldBio.value = profile.bio;
+
+      const statSaved = document.getElementById('stat-saved');
+      if (statSaved) statSaved.textContent = profile.savedCount;
+
+      const statInquiries = document.getElementById('stat-inquiries');
+      if (statInquiries) statInquiries.textContent = profile.inquiriesCount;
+
+      const statJoined = document.getElementById('stat-joined');
+      if (statJoined) statJoined.textContent = profile.joinedAt;
+
+      // Hide or show buyer-specific middle navigation links based on viewer role
+      const navLinks = document.getElementById('nav-links-container');
+      if (navLinks) {
+        if (profile.viewerRole === 'Broker' || profile.viewerRole === 'Employee' || profile.viewerRole === 'Admin') {
+          navLinks.classList.remove('md:flex');
+          navLinks.classList.add('hidden');
+        } else {
+          navLinks.classList.remove('hidden');
+          navLinks.classList.add('md:flex');
+        }
+      }
+
+      // Update "Back to Home" link dynamically based on the viewer's role
+      const backLink = document.getElementById('back-link');
+      if (backLink) {
+        if (profile.viewerRole === 'Broker') {
+          backLink.href = '/broker-dashboard.html';
+          backLink.innerHTML = `
+            <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+            Back to Dashboard
+          `;
+        } else if (profile.viewerRole === 'Admin') {
+          backLink.href = '/admin-panel.html';
+          backLink.innerHTML = `
+            <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+            Back to Admin Panel
+          `;
+        } else if (profile.viewerRole === 'Employee') {
+          backLink.href = '/employee-panel.html';
+          backLink.innerHTML = `
+            <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
+            Back to Employee Panel
+          `;
+        }
+      }
+
+      // Dynamically update left badge role text
+      const roleBadgeText = document.getElementById('profile-display-role');
+      if (roleBadgeText) {
+        let badgeIcon = 'verified_user';
+        if (profile.role === 'Broker') badgeIcon = 'domain';
+        else if (profile.role === 'Admin') badgeIcon = 'admin_panel_settings';
+        roleBadgeText.innerHTML = `<span class="material-symbols-outlined text-[14px]">${badgeIcon}</span>${profile.role || 'Buyer'}`;
+      }
+
+      // Update stat labels if Broker (only if elements exist)
+      const savedEl = document.getElementById('stat-saved');
+      if (savedEl) {
+        const savedStatLabel = savedEl.previousElementSibling;
+        const inquiriesStatLabel = document.getElementById('stat-inquiries')?.previousElementSibling;
+        if (profile.role === 'Broker') {
+          if (savedStatLabel) savedStatLabel.innerHTML = '<span class="material-symbols-outlined text-[18px] text-slate-400">mail</span>Total Leads';
+          if (inquiriesStatLabel) inquiriesStatLabel.innerHTML = '<span class="material-symbols-outlined text-[18px] text-slate-400">domain</span>Active Listings';
+        } else {
+          if (savedStatLabel) savedStatLabel.innerHTML = '<span class="material-symbols-outlined text-[18px] text-slate-400">favorite</span>Saved Listings';
+          if (inquiriesStatLabel) inquiriesStatLabel.innerHTML = '<span class="material-symbols-outlined text-[18px] text-slate-400">mail</span>Inquiries Sent';
+        }
+      }
+
+      // Toggle Preferences vs Professional Card
+      const buyerPrefCard = document.getElementById('buyer-preferences-card');
+      const brokerProfCard = document.getElementById('broker-professional-card');
+      const brokerIdentityCard = document.getElementById('broker-identity-card');
+      
+      if (profile.role === 'Broker') {
+        if (buyerPrefCard) buyerPrefCard.classList.add('hidden');
+        if (brokerProfCard) {
+          if (profile.isOwnProfile) {
+            brokerProfCard.classList.remove('hidden');
+            const details = normalizeProfessionalDetails(profile.professionalDetails);
+            
+            document.getElementById('field-agency').value = details.agency_name;
+            document.getElementById('field-experience').value = details.years_experience ?? '';
+            setAreasOfOperation(details.areas_of_operation);
+          } else {
+            brokerProfCard.classList.add('hidden');
+          }
+        }
+        if (brokerIdentityCard) {
+          if (profile.isOwnProfile) {
+            brokerIdentityCard.classList.remove('hidden');
+            initBrokerIdentityVerificationUI();
+          } else {
+            brokerIdentityCard.classList.add('hidden');
+          }
+        }
+      } else {
+        if (buyerPrefCard) buyerPrefCard.classList.remove('hidden');
+        if (brokerProfCard) brokerProfCard.classList.add('hidden');
+        if (brokerIdentityCard) brokerIdentityCard.classList.add('hidden');
+
+        // Load preferences
+        if (profile.prefs) {
+          const prefType = document.getElementById('pref-type');
+          if (prefType) prefType.value = profile.prefs.type
+            ? (window.normalizePropertyType?.(profile.prefs.type) || profile.prefs.type)
+            : '';
+          
+          const prefBudget = document.getElementById('pref-budget');
+          if (prefBudget) prefBudget.value = profile.prefs.budget || '';
+          
+          const prefIntent = document.getElementById('pref-intent');
+          if (prefIntent) prefIntent.value = profile.prefs.intent || '';
+          
+          const prefBhk = document.getElementById('pref-bhk');
+          if (prefBhk) prefBhk.value = profile.prefs.bhk || '';
+        }
+      }
+
+      // If NOT own profile, apply secure view-only mode!
+      if (profile.isOwnProfile === false) {
+        // 1. Change main header title & description
+        const h1 = document.querySelector('h1');
+        if (h1) {
+          h1.textContent = `${profile.name || 'User'}'s Profile`;
+          document.title = `${profile.name || 'User'}'s Profile â€” ProjectX`;
+        }
+        
+        const subtitle = document.querySelector('.mb-10 p') || (h1 ? h1.nextElementSibling : null);
+        if (subtitle) {
+          subtitle.textContent = (profile.viewerRole === 'Admin' || profile.viewerRole === 'Employee')
+            ? 'View contact details and preferences.'
+            : 'View public profile.';
+        }
+
+        // 2. Hide edit button
+        const editBtn = document.getElementById('edit-toggle-btn');
+        if (editBtn) {
+          editBtn.classList.add('hidden');
+          editBtn.style.display = 'none';
+        }
+
+        // 3. Hide Save Preferences button
+        const savePrefsBtn = document.getElementById('save-prefs-btn');
+        if (savePrefsBtn) savePrefsBtn.classList.add('hidden');
+
+        // 4. Hide Logout / Danger Zone card
+        const logoutBtn = document.getElementById('logout-btn');
+        if (logoutBtn) {
+          const card = logoutBtn.closest('.border-red-100') || logoutBtn.closest('.bg-white');
+          if (card) card.classList.add('hidden');
+        }
+
+        // 5. Hide Save Changes/Cancel buttons for read-only profiles
+        const saveActions = document.getElementById('save-actions');
+        if (saveActions) saveActions.classList.add('hidden');
+
+        // 6. Disable all fields (only relevant if they are still input fields)
+        const fields = ['field-name', 'field-email', 'field-phone', 'field-city', 'field-bio', 'pref-type', 'pref-budget', 'pref-intent', 'pref-bhk'];
+        fields.forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.tagName !== 'DIV') el.disabled = true;
+        });
+
+        // 6. Dynamically apply Broker POV modifications if the viewer is a Broker
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetUserId = urlParams.get('id');
+        if (profile.viewerRole === 'Broker' && profile.role === 'Buyer') {
+          // A. Convert all Personal Information inputs/textarea into flat, premium display divs (read-only plain text)
+          convertToDisplayField('field-name', profile.name);
+          convertToDisplayField('field-email', profile.email);
+          convertToDisplayField('field-phone', profile.phone);
+          convertToDisplayField('field-city', profile.city);
+          convertToDisplayField('field-bio', profile.bio, true);
+
+          // B. Dynamically swap the entire Activity/Stats panel with our rich Broker Actions panel
+          const activityCard = document.getElementById('activity-card');
+          if (activityCard) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetUserId = urlParams.get('id');
+            const savedNoteKey = `broker_note_${targetUserId}`;
+            const savedNote = localStorage.getItem(savedNoteKey) || '';
+
+            activityCard.className = "bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6";
+            activityCard.innerHTML = `
+              <h3 class="text-xs font-black uppercase tracking-widest text-slate-400">Broker Actions</h3>
+              
+              <!-- Contact Buyer -->
+              <div class="space-y-3">
+                <label class="profile-label">Contact Buyer</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <a id="btn-call-buyer" href="tel:${profile.phone || ''}" class="btn-secondary flex-1 text-xs py-2.5 active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-[16px]">call</span>
+                    Call
+                  </a>
+                  <a id="btn-email-buyer" href="mailto:${profile.email === 'Confidential' ? '' : (profile.email || '')}" class="btn-secondary flex-1 text-xs py-2.5 active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-[16px]">mail</span>
+                    Email
+                  </a>
+                </div>
+                <a id="btn-whatsapp-buyer" href="https://wa.me/${(profile.phone || '').replace(/[^0-9+]/g, '')}" target="_blank" class="btn-secondary w-full text-xs py-2.5 active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-[18px] text-[#25D366]">chat</span>
+                  Chat on WhatsApp
+                </a>
+              </div>
+
+              <!-- Assign Property -->
+              <div class="space-y-3">
+                <label class="profile-label" for="broker-assign-listing">Assign Property</label>
+                <div class="flex gap-2">
+                  <select class="profile-input py-2 px-3 text-sm flex-1" id="broker-assign-listing">
+                    <option value="">Loading listings...</option>
+                  </select>
+                  <button id="broker-assign-btn" class="btn-primary px-3.5 py-2 text-xs active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-[18px]">add</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Add Private Note -->
+              <div class="space-y-3">
+                <label class="profile-label" for="broker-private-notes">Private Buyer Note</label>
+                <textarea class="profile-input resize-none h-20 text-xs p-3" id="broker-private-notes" placeholder="Attach private note...">${savedNote}</textarea>
+                <button id="broker-save-notes-btn" class="btn-primary w-full text-xs py-2.5 active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-[16px]">save</span>
+                  Save Note
+                </button>
+              </div>
+              
+              <!-- Report User -->
+              <div class="space-y-3 pt-3 border-t border-slate-100">
+                <button onclick="window.openReportModal('profile', '${targetUserId}', '${profile.name.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-center gap-2 py-2.5 border border-red-200 hover:bg-red-50 text-red-600 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-[16px]">flag</span>
+                  Report This User
+                </button>
+              </div>
+            `;
+
+            // Populate the active broker's properties list dynamically
+            populateBrokerListings(targetUserId, profile.name);
+
+            // Bind email and call buttons dynamically to prevent issues with confidentiality
+            const callBtn = document.getElementById('btn-call-buyer');
+            if (callBtn) {
+              callBtn.onclick = (e) => {
+                if (!profile.phone) {
+                  e.preventDefault();
+                  showToast('No phone number is available for this buyer.', true);
+                }
+              };
+            }
+
+            const emailBtn = document.getElementById('btn-email-buyer');
+            if (emailBtn) {
+              emailBtn.onclick = (e) => {
+                if (!profile.email || profile.email === 'Confidential') {
+                  e.preventDefault();
+                  showToast("The buyer's email address is confidential.", true);
+                }
+              };
+            }
+
+            // Bind WhatsApp button dynamically
+            const waBtn = document.getElementById('btn-whatsapp-buyer');
+            if (waBtn) {
+              const waUrl = getWhatsAppUrl(profile.phone, profile.name, true);
+              if (waUrl) {
+                waBtn.href = waUrl;
+              } else {
+                waBtn.onclick = (e) => {
+                  e.preventDefault();
+                  showToast('No valid phone number is available to chat on WhatsApp.', true);
+                };
+              }
+            }
+
+            // Bind notes save handler
+            const saveNotesBtn = document.getElementById('broker-save-notes-btn');
+            if (saveNotesBtn) {
+              saveNotesBtn.onclick = () => {
+                const noteVal = document.getElementById('broker-private-notes').value.trim();
+                localStorage.setItem(savedNoteKey, noteVal);
+                showToast('Private note saved successfully!');
+              };
+            }
+
+            // Bind property assignment handler
+            const assignBtn = document.getElementById('broker-assign-btn');
+            if (assignBtn) {
+              assignBtn.onclick = () => {
+                const selectEl = document.getElementById('broker-assign-listing');
+                const listingId = selectEl.value;
+                const listingTitle = selectEl.options[selectEl.selectedIndex].text;
+                if (!listingId) {
+                  showToast('Please select a property listing to assign.', true);
+                  return;
+                }
+                showToast(`Property "${listingTitle}" successfully assigned to ${profile.name}!`);
+              };
+            }
+          }
+        }
+
+        // 7. Dynamically apply Buyer POV modifications if the viewer is a Buyer visiting a Broker's profile
+        const viewerIsBuyer = profile.viewerRole === 'Buyer' || localStorage.getItem('role') === 'Buyer';
+        if (viewerIsBuyer && profile.role === 'Broker') {
+          // A. Convert all Personal Information inputs/textarea into flat, premium display divs (read-only plain text)
+          convertToDisplayField('field-name', profile.name);
+          convertToDisplayField('field-email', profile.email);
+          convertToDisplayField('field-phone', profile.phone);
+          convertToDisplayField('field-city', profile.city);
+          convertToDisplayField('field-bio', profile.bio, true);
+
+          // Explicitly hide Edit, Save Changes, and Cancel buttons
+          const editBtn = document.getElementById('edit-toggle-btn');
+          if (editBtn) {
+            editBtn.classList.add('hidden');
+            editBtn.style.display = 'none';
+          }
+          const saveActions = document.getElementById('save-actions');
+          if (saveActions) {
+            saveActions.classList.add('hidden');
+            saveActions.style.display = 'none';
+          }
+
+          // B. Dynamically swap the entire Activity/Stats panel with our rich Buyer Actions panel
+          const activityCard = document.getElementById('activity-card');
+          if (activityCard) {
+            activityCard.className = "bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6";
+            activityCard.innerHTML = `
+              <h3 class="text-xs font-black uppercase tracking-widest text-slate-400">Buyer Actions</h3>
+              
+              <!-- Contact Broker -->
+              <div class="space-y-3">
+                <label class="profile-label">Contact Broker</label>
+                <button id="btn-start-projectx-chat" type="button" class="btn-primary w-full text-xs py-2.5 active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-[18px]">chat</span>
+                  Start a chat
+                </button>
+                <div class="grid grid-cols-2 gap-2">
+                  <a id="btn-call-broker" href="tel:${profile.phone || ''}" class="btn-secondary flex-1 text-[11px] py-2.5 active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-[16px]">call</span>
+                    Call Broker
+                  </a>
+                  <a id="btn-email-broker" href="mailto:${profile.email === 'Confidential' ? '' : (profile.email || '')}" class="btn-secondary flex-1 text-[11px] py-2.5 active:scale-[0.98]">
+                    <span class="material-symbols-outlined text-[16px]">mail</span>
+                    Email Broker
+                  </a>
+                </div>
+                <a id="btn-whatsapp-broker" href="https://wa.me/${(profile.phone || '').replace(/[^0-9+]/g, '')}" target="_blank" class="btn-secondary w-full text-xs py-2.5 active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-[18px] text-[#25D366]">chat</span>
+                  Chat on WhatsApp
+                </a>
+              </div>
+
+              <!-- Active Properties -->
+              <div class="space-y-3">
+                <label class="profile-label">Broker's Listings</label>
+                <a href="/properties.html" class="btn-primary w-full text-xs py-2.5 active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-[16px]">search</span>
+                  View Active Listings
+                </a>
+              </div>
+              
+              <!-- Report Broker -->
+              <div class="space-y-3 pt-3 border-t border-slate-100">
+                <button onclick="window.openReportModal('profile', '${targetUserId}', '${profile.name.replace(/'/g, "\\'")}')" class="w-full flex items-center justify-center gap-2 py-2.5 border border-red-200 hover:bg-red-50 text-red-600 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors active:scale-[0.98]">
+                  <span class="material-symbols-outlined text-[16px]">flag</span>
+                  Report This Broker
+                </button>
+              </div>
+            `;
+
+            // Bind email and call buttons dynamically to prevent issues with confidentiality
+            const callBtn = document.getElementById('btn-call-broker');
+            if (callBtn) {
+              callBtn.onclick = (e) => {
+                if (!profile.phone) {
+                  e.preventDefault();
+                  showToast('No phone number is available for this broker.', true);
+                }
+              };
+            }
+
+            const emailBtn = document.getElementById('btn-email-broker');
+            if (emailBtn) {
+              emailBtn.onclick = (e) => {
+                if (!profile.email || profile.email === 'Confidential') {
+                  e.preventDefault();
+                  showToast("The broker's email address is confidential.", true);
+                }
+              };
+            }
+
+            // Bind WhatsApp button dynamically
+            const waBtn = document.getElementById('btn-whatsapp-broker');
+            if (waBtn) {
+              const waUrl = getWhatsAppUrl(profile.phone, profile.name, false);
+              if (waUrl) {
+                waBtn.href = waUrl;
+              } else {
+                waBtn.onclick = (e) => {
+                  e.preventDefault();
+                  showToast('No valid phone number is available to chat on WhatsApp.', true);
+                };
+              }
+            }
+
+            const projectXChatBtn = document.getElementById('btn-start-projectx-chat');
+            if (projectXChatBtn) projectXChatBtn.onclick = async () => {
+              const { data: { user } } = await supabase.auth.getUser();
+              if (!user) {
+                window.navigateTo('/login.html');
+                return;
+              }
+              if (user.id === targetUserId) return showToast('You cannot start a chat with yourself.', true);
+              projectXChatBtn.disabled = true;
+              projectXChatBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Opening chat…';
+              const { data: conversationId, error } = await supabase.rpc('start_direct_broker_chat', { p_broker_id: targetUserId });
+              if (error || !conversationId) {
+                const rpcMissing = /could not find the function|schema cache/i.test(error?.message || '');
+                showToast(rpcMissing
+                  ? 'Direct chat is not enabled on the server yet. Apply the latest Supabase migration, then try again.'
+                  : (error?.message || 'Unable to start a chat.'), true);
+                projectXChatBtn.disabled = false;
+                projectXChatBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">chat</span> Start a chat';
+                return;
+              }
+              window.navigateTo(`/chats.html?conversation=${encodeURIComponent(conversationId)}`);
+            };
+          }
+        }
+      } else {
+        const brokerContainer = document.getElementById('broker-actions-container');
+        if (brokerContainer) brokerContainer.innerHTML = '';
+      }
+    }
+
+    async function handleAvatarUpload(file) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        showToast('Not authenticated.', true);
+        return;
+      }
+
+      const userId = session.user.id;
+      const fileName = `${userId}-${Date.now()}.png`;
+
+      showToast('Uploading avatar...');
+
+      try {
+        const { data, error } = await supabase.storage
+          .from('avatars')
+          .upload(fileName, file, {
+            cacheControl: '3600',
+            upsert: true
+          });
+
+        if (error) {
+          throw error;
+        }
+
+        const { data: publicUrlData } = supabase.storage
+          .from('avatars')
+          .getPublicUrl(fileName);
+
+        const publicUrl = publicUrlData.publicUrl;
+
+        const { error: updateError } = await supabase
+          .from('profiles')
+          .update({
+            avatar_url: publicUrl,
+            updated_at: new Date().toISOString()
+          })
+          .eq('id', userId);
+
+        if (updateError) {
+          throw updateError;
+        }
+
+        // Cache URL in localStorage
+        localStorage.setItem(`broker_avatar_${userId}`, publicUrl);
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        cached.avatarUrl = publicUrl;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cached));
+
+        if (currentProfile) {
+          currentProfile.avatarUrl = publicUrl;
+        }
+
+        // Update UI immediately
+        const avatarInitials = document.getElementById('avatar-initials');
+        const avatarImg = document.getElementById('avatar-img');
+        if (avatarInitials) avatarInitials.classList.add('hidden');
+        if (avatarImg) {
+          avatarImg.src = publicUrl;
+          avatarImg.classList.remove('hidden');
+        }
+
+        showToast('Profile picture updated successfully!');
+
+        window.dispatchEvent(new CustomEvent('brokerAvatarUpdated', {
+          detail: { url: publicUrl, userId }
+        }));
+      } catch (err) {
+        console.error('Error uploading avatar:', err);
+        showToast('Failed to upload image: ' + err.message, true);
+      }
+    }
+
+    async function saveBrokerProfessionalInfo() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        showToast('Not authenticated.', true);
+        return;
+      }
+
+      if (!currentProfile?.isOwnProfile || currentProfile.role !== 'Broker') {
+        showToast('Only brokers can update professional information.', true);
+        return;
+      }
+
+      const userId = session.user.id;
+      const agencyInput = document.getElementById('field-agency');
+      const experienceInput = document.getElementById('field-experience');
+      const saveProfBtn = document.getElementById('save-prof-btn');
+      if (!agencyInput || !experienceInput || !saveProfBtn) return;
+
+      const agencyName = agencyInput.value.trim();
+      const rawExperience = experienceInput.value.trim();
+      const selectedAreas = [...new Set(
+        [...document.querySelectorAll('input[name="areas-of-operation"]:checked')]
+          .map(input => input.value)
+          .filter(area => APPROVED_AREAS_OF_OPERATION.includes(area))
+      )];
+
+      if (agencyName.length > 160) {
+        showToast('Agency name must be 160 characters or fewer.', true);
+        return;
+      }
+
+      if (window.hasProfanity && agencyName && window.hasProfanity(agencyName)) {
+        showToast('WARNING: Swearing is strictly prohibited! Please remove all offensive language to proceed.', 'profanity');
+        return;
+      }
+
+      let yearsExperience = null;
+      if (rawExperience !== '') {
+        if (!/^[0-9]+$/.test(rawExperience)) {
+          showToast('Years of experience must be a non-negative whole number.', true);
+          return;
+        }
+        yearsExperience = Number(rawExperience);
+        if (!Number.isSafeInteger(yearsExperience) || yearsExperience > 32767) {
+          showToast('Years of experience must be between 0 and 32767.', true);
+          return;
+        }
+      }
+
+      const origContent = saveProfBtn.innerHTML;
+
+      try {
+        saveProfBtn.disabled = true;
+        saveProfBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Saving...';
+
+        const { data: savedDetails, error } = await supabase
+          .from('broker_public_details')
+          .upsert({
+            broker_id: userId,
+            agency_name: agencyName || null,
+            years_experience: yearsExperience,
+            areas_of_operation: selectedAreas
+          }, { onConflict: 'broker_id' })
+          .select('agency_name, years_experience, areas_of_operation')
+          .single();
+
+        if (error || !savedDetails) {
+          throw error || new Error('Professional information could not be saved.');
+        }
+
+        if (currentProfile) {
+          currentProfile.professionalDetails = normalizeProfessionalDetails(savedDetails);
+        }
+
+        showToast('Professional information saved successfully!');
+      } catch (err) {
+        console.error('Error saving professional info:', err);
+        showToast('Error saving professional info: ' + err.message, true);
+      } finally {
+        saveProfBtn.disabled = false;
+        saveProfBtn.innerHTML = origContent;
+      }
+    }
+
+    let identityVerificationInitialized = false;
+
+    async function initBrokerIdentityVerificationUI() {
+      const pill = document.getElementById('identity-status-pill');
+      const box = document.getElementById('identity-status-box');
+      const form = document.getElementById('identity-upload-form');
+      const docTypeSelect = document.getElementById('identity-doc-type');
+      const fileInput = document.getElementById('identity-file-input');
+      const submitBtn = document.getElementById('btn-submit-identity');
+      const submitText = document.getElementById('btn-submit-identity-text');
+      const progressContainer = document.getElementById('identity-upload-progress');
+      const progressBar = document.getElementById('identity-progress-bar');
+      const progressPct = document.getElementById('identity-progress-pct');
+      const progressText = document.getElementById('identity-progress-text');
+
+      if (!pill || !box || !form) return;
+
+      const escapeSafe = (str) => String(str || '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+      try {
+        const result = await getOwnVerificationStatus();
+        const status = result?.status || 'Not Submitted';
+        const isUnsupported = Boolean(result?.unsupported);
+        const rejectionReason = result?.rejection_reason || result?.reason || '';
+
+        // Reset pill and box classes
+        pill.className = 'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold';
+        box.className = 'mb-6 rounded-xl border p-4 text-sm font-medium';
+
+        if (status === 'Verified') {
+          pill.className += ' bg-emerald-50 text-emerald-700';
+          pill.innerHTML = '<span class="material-symbols-outlined text-[13px] text-emerald-600">verified</span> Verified';
+          box.className += ' border-emerald-200 bg-emerald-50 text-emerald-800';
+          box.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-lg text-emerald-600">check_circle</span>
+              <div>
+                <p class="font-bold">Your broker identity is verified!</p>
+                <p class="text-xs text-emerald-700 mt-0.5">Your profile and active property listings display the verified broker badge. You may submit updated credentials below if your documentation changes (your current verified status remains active while updates are reviewed).</p>
+              </div>
+            </div>`;
+          submitBtn.disabled = false;
+          submitText.textContent = 'Submit Updated Credentials';
+        } else if (status === 'Pending Verification' || status === 'Pending') {
+          pill.className += ' bg-amber-50 text-amber-700';
+          pill.innerHTML = '<span class="material-symbols-outlined text-[13px] text-amber-600">hourglass_top</span> Under Review';
+          box.className += ' border-amber-200 bg-amber-50 text-amber-800';
+          box.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-lg text-amber-600">pending</span>
+              <div>
+                <p class="font-bold">Verification Request Pending</p>
+                <p class="text-xs text-amber-700 mt-0.5">Your submitted document is currently in the review queue. Decisions are typically processed within 24–48 hours. Duplicate submissions are disabled while review is in progress.</p>
+              </div>
+            </div>`;
+          submitBtn.disabled = true;
+          submitText.textContent = 'Submission Under Review';
+          fileInput.disabled = true;
+          docTypeSelect.disabled = true;
+        } else if (status === 'Rejected') {
+          pill.className += ' bg-rose-50 text-rose-700';
+          pill.innerHTML = '<span class="material-symbols-outlined text-[13px] text-rose-600">cancel</span> Rejected';
+          box.className += ' border-rose-200 bg-rose-50 text-rose-800';
+          box.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              <span class="material-symbols-outlined text-lg text-rose-600">error</span>
+              <div>
+                <p class="font-bold">Previous submission was rejected</p>
+                <p class="text-xs text-rose-700 mt-0.5">${rejectionReason ? `Reason: ${escapeSafe(rejectionReason)}` : 'Please ensure your uploaded document is clear, valid, and unexpired.'}</p>
+                <p class="text-xs text-rose-600 mt-1 font-semibold">You may resubmit a clear, valid document below.</p>
+              </div>
+            </div>`;
+          submitBtn.disabled = false;
+          submitText.textContent = 'Resubmit for Verification';
+          fileInput.disabled = false;
+          docTypeSelect.disabled = false;
+        } else {
+          // Not Submitted
+          pill.className += ' bg-slate-100 text-slate-700';
+          pill.textContent = 'Not Submitted';
+          box.className += ' border-slate-200 bg-slate-50 text-slate-700';
+          box.innerHTML = isUnsupported
+            ? `<div class="flex items-start gap-2.5"><span class="material-symbols-outlined text-lg text-slate-500">info</span><div><p class="font-bold">Verification System Status</p><p class="text-xs text-slate-600 mt-0.5">Backend verification infrastructure is awaiting database migration deployment. You can test form validation below.</p></div></div>`
+            : `<div class="flex items-start gap-2.5"><span class="material-symbols-outlined text-lg text-slate-500">shield</span><div><p class="font-bold">Earn Verified Broker Credibility</p><p class="text-xs text-slate-600 mt-0.5">Upload a clear government ID (Aadhaar or Passport in PDF, JPEG, or PNG up to 10 MB). Verified brokers gain higher client trust across ProjectX.</p></div></div>`;
+          submitBtn.disabled = false;
+          submitText.textContent = 'Submit for Verification';
+          fileInput.disabled = false;
+          docTypeSelect.disabled = false;
+        }
+      } catch (err) {
+        console.warn('Could not load broker verification status:', err);
+        box.innerHTML = `<p class="text-xs text-slate-500">Unable to check current verification status. Please refresh.</p>`;
+      }
+
+      if (identityVerificationInitialized) return;
+      identityVerificationInitialized = true;
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        const file = fileInput.files?.[0];
+        const docType = docTypeSelect.value;
+
+        const validation = validateIdentityFile(file, docType);
+        if (!validation.valid) {
+          showToast(validation.error, true);
+          return;
+        }
+
+        submitBtn.disabled = true;
+        const originalBtnHtml = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Submitting...';
+        progressContainer.classList.remove('hidden');
+
+        try {
+          await submitBrokerIdentityDocument(file, docType, (pct, msg) => {
+            progressBar.style.width = `${pct}%`;
+            progressPct.textContent = `${pct}%`;
+            progressText.textContent = msg;
+          });
+
+          showToast('Identity document submitted successfully for verification!');
+          form.reset();
+          progressContainer.classList.add('hidden');
+          await initBrokerIdentityVerificationUI();
+        } catch (submitErr) {
+          console.error('Identity submission failed:', submitErr);
+          showToast(submitErr.message || 'Submission failed. Please try again.', true);
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+          progressContainer.classList.add('hidden');
+        }
+      };
+    }
+
+    async function saveProfile() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        showToast('Not authenticated.', true);
+        return null;
+      }
+
+      const user = session.user;
+      const name = document.getElementById('field-name').value.trim();
+      const phone = document.getElementById('field-phone').value.trim();
+      const city = document.getElementById('field-city').value.trim();
+      const bio = document.getElementById('field-bio').value.trim();
+
+      if (window.hasProfanity && (window.hasProfanity(name) || window.hasProfanity(city) || window.hasProfanity(bio))) {
+        showToast('WARNING: Swearing is strictly prohibited! Please remove all offensive language to proceed.', 'profanity');
+        return null;
+      }
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          full_name: name,
+          phone: phone,
+          city: city,
+          bio: bio,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (error) {
+        console.error('Error saving profile:', error);
+        showToast('Error saving profile changes.', true);
+        throw error;
+      }
+
+      // Sync local storage
+      if (name) localStorage.setItem('userName', name);
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const profile = {
+        ...existing,
+        name: name,
+        phone: phone,
+        city: city,
+        bio: bio
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+
+      window.dispatchEvent(new CustomEvent('brokerProfileUpdated', {
+        detail: { name, userId: user.id }
+      }));
+
+      return profile;
+    }
+
+    async function savePreferences() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        showToast('Not authenticated.', true);
+        return;
+      }
+
+      const user = session.user;
+      const prefs = {
+        type: document.getElementById('pref-type').value,
+        budget: document.getElementById('pref-budget').value,
+        intent: document.getElementById('pref-intent').value,
+        bhk: document.getElementById('pref-bhk').value,
+      };
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({
+          preferences: prefs,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', user.id);
+
+      if (error) {
+        console.error('Error saving preferences:', error);
+        showToast('Error saving preferences.', true);
+        throw error;
+      }
+
+      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      existing.prefs = prefs;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+    }
+    async function renderSavedListings() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      let card = document.getElementById('saved-listings-card');
+      if (!card) {
+        card = document.createElement('section');
+        card.id = 'saved-listings-card';
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-sm';
+        const prefsCard = document.getElementById('buyer-preferences-card');
+        if (prefsCard?.parentNode) prefsCard.parentNode.insertBefore(card, prefsCard.nextSibling);
+      }
+
+      const gridId = 'saved-listings-grid';
+      card.innerHTML = '<div class="flex items-center justify-between gap-4 mb-6"><div><h3 class="text-lg font-black text-slate-900">Wishlist</h3><p class="text-sm text-slate-400 font-medium mt-0.5">Listings saved to your account</p></div></div><div id="' + gridId + '" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>';
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+
+      try {
+        const listings = await getWishlistListings();
+        const savedCount = document.getElementById('stat-saved');
+        if (savedCount) savedCount.textContent = String(listings.length);
+
+        if (!listings.length) {
+          grid.innerHTML = '<div class="sm:col-span-2 flex flex-col items-center justify-center py-10 text-center gap-3"><span class="material-symbols-outlined text-slate-300 text-[40px]">favorite</span><p class="text-sm font-bold text-slate-400">Your wishlist is empty</p><a href="/properties.html" class="text-xs font-black text-slate-900 hover:underline uppercase tracking-widest">Browse Listings â†’</a></div>';
+          return;
+        }
+
+        grid.innerHTML = listings.map((listing) => {
+          const price = window.formatListingPrice(listing.price, listing.intent);
+          const escapeWishlistText = (value) => String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
+          const image = escapeWishlistText(listing.img || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=400&q=80');
+          return '<article class="group overflow-hidden rounded-2xl border border-slate-200 bg-white hover:border-slate-300 hover:shadow-md transition-all">' +
+            '<div class="relative aspect-[16/9] overflow-hidden bg-slate-100"><img loading="lazy" src="' + image + '" alt="' + escapeWishlistText(listing.title || 'Saved property') + '" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">' + listingAgeBadgeMarkup(listing.created_at) + '<button type="button" data-wishlist-button data-listing-id="' + escapeWishlistText(listing.id) + '" aria-pressed="true" class="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-rose-500 shadow-md hover:bg-white"><span class="material-symbols-outlined text-[20px]">favorite</span></button></div>' +
+            '<a href="/property-details.html?id=' + encodeURIComponent(listing.id) + '" class="block"><div class="p-4"><p class="text-lg font-black text-slate-900">' + price + '</p><p class="mt-1 text-xs font-semibold text-slate-500">' + escapeWishlistText(window.normalizePropertyType(listing.type || 'Property')) + ' <span class="font-medium text-slate-400">Â· For ' + escapeWishlistText(listing.intent || 'Sale') + '</span></p><h4 class="mt-2 truncate text-sm font-bold text-slate-800">' + escapeWishlistText(listing.title || 'Property listing') + '</h4><p class="mt-1 truncate text-xs font-medium text-slate-500">' + escapeWishlistText(listing.location || '') + '</p><div class="mt-3 flex items-center gap-3 text-xs font-bold text-slate-600"><span>' + window.formatBhk(listing.beds) + '</span><span>â€¢</span><span>' + escapeWishlistText(String(listing.baths || 'â€”')) + ' baths</span><span>â€¢</span><span>' + Number(listing.sqft || 0).toLocaleString('en-IN') + ' sqft</span></div></div></a>' +
+            '</article>';
+        }).join('');
+        if (window.refreshWishlistUI) await window.refreshWishlistUI();
+      } catch (error) {
+        console.error('Failed to load profile wishlist:', error);
+        grid.innerHTML = '<p class="sm:col-span-2 py-6 text-center text-sm text-red-500">Could not load your wishlist. Please try again.</p>';
+      }
+    }
+
+    window.removeSavedListing = async function(id) {
+      try {
+        await setWishlistListing(id, false);
+        showToast('Removed from wishlist.');
+        await renderSavedListings();
+      } catch (error) {
+        console.error('Unable to remove wishlist listing:', error);
+        showToast('Unable to update your wishlist. Please try again.', true);
+      }
+    };
+
+    window.addEventListener('projectx:wishlist-changed', () => {
+      if (document.getElementById('saved-listings-card')) renderSavedListings();
+    });
+
+    function initProfilePage() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const targetUserId = urlParams.get('id');
+
+      // Wire avatar upload handlers
+      const avatarContainer = document.getElementById('avatar-container');
+      const avatarFileInput = document.getElementById('avatar-file-input');
+
+      if (avatarContainer && avatarFileInput) {
+        avatarContainer.onclick = () => {
+          if (currentProfile && currentProfile.isOwnProfile) {
+            avatarFileInput.click();
+          }
+        };
+
+        avatarFileInput.onchange = async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          await handleAvatarUpload(file);
+        };
+      }
+
+      // Wire save broker professional info button
+      const saveProfBtn = document.getElementById('save-prof-btn');
+      if (saveProfBtn) {
+        saveProfBtn.onclick = saveBrokerProfessionalInfo;
+      }
+
+      if (window.wireNominatimCitySearch) {
+        window.wireNominatimCitySearch('field-city', 'field-city-results', { cityOnly: true });
+      }
+
+      // 1. Optimistic first render (only if own profile)
+      if (!targetUserId) {
+        const localCached = loadLocalProfile();
+        renderProfile(localCached);
+      } else {
+        // Show loading state for external profile
+        document.getElementById('profile-display-name').textContent = 'Loading...';
+      }
+
+      // 2. Fetch fresh live profile
+      loadProfile(targetUserId)
+        .then(freshProfile => {
+          if (freshProfile) {
+            renderProfile(freshProfile);
+          } else if (targetUserId) {
+            showToast('User profile not found.', true);
+          }
+        })
+        .then(async () => {
+          // Only render saved listings for own buyer profile
+          if (!targetUserId) {
+            const role = localStorage.getItem('role');
+            if (role === 'Buyer') {
+              await renderSavedListings();
+            }
+          }
+        })
+        .catch(err => {
+          console.error('Failed background profile load:', err);
+          // Only show error toast if profile data is genuinely missing, not a render error
+          if (targetUserId && err?.message?.includes('fetch')) showToast('Failed to load profile.', true);
+        });
+
+      let isEditing = false;
+      const fields = ['field-name', 'field-email', 'field-phone', 'field-city', 'field-bio'];
+
+      function setEditMode(on) {
+        isEditing = on;
+        fields.forEach(id => {
+          // Keep email field always disabled since it is primary auth key and should not be edited manually
+          if (id === 'field-email') {
+            document.getElementById(id).disabled = true;
+          } else {
+            document.getElementById(id).disabled = !on;
+          }
+        });
+        document.getElementById('edit-icon').textContent = on ? 'close' : 'edit';
+        document.getElementById('edit-btn-text').textContent = on ? 'Cancel' : 'Edit';
+        document.getElementById('save-actions').classList.toggle('hidden', !on);
+      }
+
+      const editToggleBtn = document.getElementById('edit-toggle-btn');
+      if (editToggleBtn) editToggleBtn.onclick = () => {
+        if (isEditing) {
+          // Cancel: reload cached
+          renderProfile(loadLocalProfile());
+          setEditMode(false);
+        } else {
+          setEditMode(true);
+        }
+      };
+
+      // Allow Enter to save on text inputs; Ctrl+Enter for textarea (bio)
+      ['field-name', 'field-phone', 'field-city'].forEach(id => {
+        document.getElementById(id)?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && isEditing) {
+            e.preventDefault();
+            document.getElementById('save-btn')?.click();
+          }
+        });
+      });
+      document.getElementById('field-bio')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && isEditing) {
+          e.preventDefault();
+          document.getElementById('save-btn')?.click();
+        }
+      });
+
+      const cancelBtn = document.getElementById('cancel-btn');
+      if (cancelBtn) cancelBtn.onclick = () => {
+        renderProfile(loadLocalProfile());
+        setEditMode(false);
+      };
+
+      const saveBtn = document.getElementById('save-btn');
+      if (saveBtn) saveBtn.onclick = async () => {
+        const cancelBtn = document.getElementById('cancel-btn');
+        const origText = saveBtn.textContent;
+        
+        try {
+          saveBtn.disabled = true;
+          if (cancelBtn) cancelBtn.disabled = true;
+          saveBtn.textContent = 'Saving...';
+          
+          const updated = await saveProfile();
+          if (updated) {
+            renderProfile(updated);
+            setEditMode(false);
+            showToast('Profile updated successfully!');
+          }
+        } catch (err) {
+          console.error(err);
+        } finally {
+          saveBtn.disabled = false;
+          if (cancelBtn) cancelBtn.disabled = false;
+          saveBtn.textContent = origText;
+        }
+      };
+
+      const savePrefsBtn = document.getElementById('save-prefs-btn');
+      if (savePrefsBtn) savePrefsBtn.onclick = async () => {
+        const origContent = savePrefsBtn.innerHTML;
+        
+        try {
+          savePrefsBtn.disabled = true;
+          savePrefsBtn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Saving...';
+          
+          await savePreferences();
+          showToast('Preferences saved!');
+        } catch (err) {
+          console.error(err);
+        } finally {
+          savePrefsBtn.disabled = false;
+          savePrefsBtn.innerHTML = origContent;
+        }
+      };
+
+      const logoutBtn = document.getElementById('logout-btn');
+      if (logoutBtn) logoutBtn.onclick = () => {
+        if (confirm('Are you sure you want to sign out?')) {
+          if (typeof window.logout === 'function') {
+            window.logout();
+          } else {
+            localStorage.removeItem('role');
+            localStorage.removeItem('userName');
+            window.navigateTo('/login.html');
+          }
+        }
+      };
+    }
+
+    if (typeof window.registerPageInit === 'function') {
+      window.registerPageInit('profile.html', initProfilePage);
+    } else {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initProfilePage);
+      } else {
+        initProfilePage();
+      }
+    }
+  </script>
+</body>
+
+</html>

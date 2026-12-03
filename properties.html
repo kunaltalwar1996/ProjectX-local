@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>ProjectX - Rent</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/auth.js"></script>
+  <script type="module" src="/demo-data.js"></script>
+</head>
+
+<body class="bg-[#f8f9fa] text-slate-900 font-['Outfit'] antialiased min-h-screen flex flex-col">
+  <!-- Top Navigation (Standardized) -->
+  <nav class="fixed top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm h-16 shrink-0 flex items-center">
+    <div class="max-w-[1280px] mx-auto px-6 w-full flex items-center justify-between gap-8">
+      <!-- Brand -->
+      <div class="flex items-center gap-2">
+        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">ProjectX</a>
+      </div>
+      <!-- Navigation Links -->
+      <div class="hidden md:flex items-center gap-8">
+        <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
+          href="/map.html">Search Your Home</a>
+
+        <!-- Services Dropdown -->
+        <div class="relative group">
+          <button class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1 flex items-center gap-1">
+            Services
+            <span class="material-symbols-outlined text-[16px]">expand_more</span>
+          </button>
+          <div class="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+              <span class="material-symbols-outlined text-[18px] text-slate-400">sell</span>
+              Sell Property
+            </a>
+            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors border-t border-slate-100">
+              <span class="material-symbols-outlined text-[18px] text-slate-400">home</span>
+              Rent Your Property
+            </a>
+          </div>
+        </div>
+
+        <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
+          href="/brokers.html">Top Brokers</a>
+      </div>
+      <!-- Trailing Actions -->
+      <div class="flex items-center gap-4">
+        <button class="text-slate-500 hover:text-slate-900 transition-colors">
+          <span class="material-symbols-outlined text-[24px]">account_circle</span>
+        </button>
+        <button
+          class="bg-slate-900 text-white px-5 py-2 rounded-lg font-bold text-xs hover:bg-slate-800 transition-colors uppercase tracking-wider ml-2">
+          Dashboard
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Canvas -->
+  <main class="flex-grow pt-16">
+    <!-- Search & Filter Bar (Premium Horizontal) -->
+    <div class="bg-white border-b border-slate-200 shadow-sm sticky top-16 z-40">
+      <div class="max-w-[1280px] mx-auto px-6 py-4 flex flex-wrap items-center gap-4">
+        <div class="flex-1 min-w-[280px] relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">search</span>
+          <input type="text" id="listing-search-input"
+            class="w-full pl-10 pr-4 py-2.5 bg-whiteest border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-slate-900 transition-all"
+            placeholder="Enter city, neighborhood, or title...">
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="find-homes-btn"
+            class="bg-slate-900 text-white px-8 py-2.5 rounded-lg text-sm font-medium hover:opacity-90 transition-opacity shadow-sm">
+            Find Homes
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-[1280px] mx-auto px-6 py-12">
+      <div class="flex flex-col lg:flex-row gap-10">
+        <!-- Filter Sidebar -->
+        <aside id="property-filters" class="property-filters space-y-8" role="dialog" aria-modal="true" aria-labelledby="property-filter-title" aria-hidden="true">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h3 id="property-filter-title" class="font-bold text-sm uppercase tracking-wider text-slate-500">Filters</h3>
+              <button id="clear-all-filters" class="text-xs font-bold text-slate-900 hover:underline">Clear All</button>
+            </div>
+
+            <label for="recent-listings-filter" class="mb-5 block space-y-2"><span class="block text-xs font-bold text-slate-900">Recently listed</span><select id="recent-listings-filter" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm"><option value="0">Any time</option><option value="7">Past 7 days</option><option value="30">Past 30 days</option><option value="90">Past 90 days</option></select></label>
+            <label for="available-from-filter" class="mb-2 block space-y-2"><span class="block text-xs font-bold text-slate-900">Available from</span><input id="available-from-filter" type="date" disabled class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm disabled:cursor-not-allowed disabled:text-slate-400"><span id="available-from-note" class="block text-xs text-slate-500">Availability dates aren’t stored on listings yet.</span></label>
+
+            <div class="space-y-6">
+              <!-- Property Type -->
+              <div class="space-y-3">
+                <p class="text-xs font-bold text-slate-900">Property Type</p>
+                <div class="space-y-2">
+                  <label class="flex items-center gap-2 text-sm text-slate-500 cursor-pointer group">
+                    <input type="checkbox" name="type" value="Apartment/ High Rise"
+                      class="w-4 h-4 rounded border-slate-200 text-slate-900 focus:ring-slate-900">
+                    <span class="group-hover:text-slate-900 transition-colors">Apartment/ High Rise</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-500 cursor-pointer group">
+                    <input type="checkbox" name="type" value="Builder Floor/ Low Rise"
+                      class="w-4 h-4 rounded border-slate-200 text-slate-900 focus:ring-slate-900">
+                    <span class="group-hover:text-slate-900 transition-colors">Builder Floor/ Low Rise</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-500 cursor-pointer group">
+                    <input type="checkbox" name="type" value="Bungalow/ Villa"
+                      class="w-4 h-4 rounded border-slate-200 text-slate-900 focus:ring-slate-900">
+                    <span class="group-hover:text-slate-900 transition-colors">Bungalow/ Villa</span>
+                  </label>
+                  <label class="flex items-center gap-2 text-sm text-slate-500 cursor-pointer group">
+                    <input type="checkbox" name="type" value="Office/Commercial"
+                      class="w-4 h-4 rounded border-slate-200 text-slate-900 focus:ring-slate-900">
+                    <span class="group-hover:text-slate-900 transition-colors">Office/Commercial</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Bedrooms -->
+              <div class="space-y-3">
+                <p class="text-xs font-bold text-slate-900">BHK</p>
+                <div class="flex flex-wrap gap-2">
+                  <button data-filter="beds" data-value="1"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">1BHK+</button>
+                  <button data-filter="beds" data-value="2"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">2BHK+</button>
+                  <button data-filter="beds" data-value="3"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">3BHK+</button>
+                  <button data-filter="beds" data-value="4"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">4BHK+</button>
+                  <button data-filter="beds" data-value="5"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">5BHK+</button>
+                </div>
+              </div>
+
+              <!-- Bathrooms -->
+              <div class="space-y-3">
+                <p class="text-xs font-bold text-slate-900">Bathrooms</p>
+                <div class="flex flex-wrap gap-2">
+                  <button data-filter="baths" data-value="1"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">1+</button>
+                  <button data-filter="baths" data-value="2"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">2+</button>
+                  <button data-filter="baths" data-value="3"
+                    class="px-3 py-1.5 border border-slate-200 rounded-lg text-xs font-bold hover:border-slate-900 hover:text-slate-900 transition-all">3+</button>
+                </div>
+              </div>
+
+              <!-- Price Range -->
+              <div class="space-y-3">
+                <p class="text-xs font-bold text-slate-900">Price Range (Cr)</p>
+                <div class="grid grid-cols-2 gap-3">
+                  <input type="number" id="price-min" placeholder="Min"
+                    class="w-full px-3 py-2 bg-whiteest border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-slate-900">
+                  <input type="number" id="price-max" placeholder="Max"
+                    class="w-full px-3 py-2 bg-whiteest border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-slate-900">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mobile-filter-actions">
+            <button id="close-property-filters" type="button" class="mb-2 w-full rounded-xl border border-slate-200 px-5 py-3 text-sm font-bold text-slate-700 lg:hidden">Close filters</button>
+            <button id="apply-mobile-filters" type="button" class="w-full rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-slate-800">Apply filters</button>
+          </div>
+        </aside>
+
+        <!-- Listings Content -->
+        <div class="flex-1">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div>
+              <h1 class="text-4xl font-black tracking-tight text-slate-900">Discover Properties</h1>
+              <p class="text-slate-500 mt-2 font-medium" id="listings-count-text">Discover 242 exceptional listings in
+                Mumbai & Delhi</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 md:gap-6">
+              <button id="mobile-filter-toggle" type="button" aria-controls="property-filters" aria-expanded="false" class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700">
+                <span class="material-symbols-outlined text-[20px]">tune</span><span>Filters</span><span id="property-filter-count" class="hidden rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] text-white">0</span>
+              </button>
+              <div class="flex items-center gap-2 bg-white p-1 rounded-lg border border-slate-200">
+                <button id="view-grid" class="p-1.5 rounded-md bg-white shadow-sm text-slate-900 transition-all">
+                  <span class="material-symbols-outlined text-[20px]">grid_view</span>
+                </button>
+                <button id="view-list" class="p-1.5 rounded-md text-slate-500 hover:text-slate-900 transition-all">
+                  <span class="material-symbols-outlined text-[20px]">view_list</span>
+                </button>
+              </div>
+              <div class="flex flex-wrap items-center gap-3 text-sm font-bold text-slate-500">
+                <div class="intent-toggle" role="group" aria-label="Listing intent">
+                  <button type="button" data-intent="Rent" aria-pressed="true" class="intent-option is-active">Rent</button>
+                  <button type="button" data-intent="Buy" aria-pressed="false" class="intent-option">Buy</button>
+                </div>
+                <span>Sort by:</span>
+                <select id="sort-dropdown" class="bg-transparent text-slate-900 outline-none cursor-pointer">
+                  <option value="recommended">Recommended</option>
+                  <option value="newest">Newest</option>
+                  <option value="price-low">Price (Low to High)</option>
+                  <option value="price-high">Price (High to Low)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+
+          <div id="property-grid" class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <!-- Listing 1 -->
+            <div
+              class="group cursor-pointer property-card bg-white rounded-3xl border border-slate-200 hover:shadow-xl overflow-hidden transition-all duration-300"
+              data-id="1" data-title="Mehdi's house" data-location="Mumbai" data-type="Apartment/ High Rise" data-beds="1"
+              data-baths="1" data-price="0.45" data-date="2026-05-17" data-intent="Rent"
+              onclick="window.location.href='/property-details.html?id=1'">
+              <div class="aspect-[16/9] overflow-hidden relative bg-slate-100">
+                <img loading="lazy"
+                  src="https://images.unsplash.com/photo-1600587771525-78b9dba3b914?w=800&auto=format&fit=crop"
+                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                <div class="absolute top-4 left-4 z-10 rounded-full bg-slate-600/90 px-3 py-1 text-[9px] font-black uppercase tracking-wider text-white shadow-sm">Date unavailable</div>
+                <button aria-label="Save Property"
+                  class="save-property-btn absolute top-4 right-4 w-9 h-9 flex items-center justify-center bg-white/90 backdrop-blur rounded-full shadow text-slate-400 hover:text-error transition-colors">
+                  <span class="material-symbols-outlined text-[20px]">favorite</span>
+                </button>
+                <button aria-label="Share Property"
+                  class="share-property-btn absolute top-4 right-[52px] w-9 h-9 flex items-center justify-center bg-white/90 backdrop-blur rounded-full shadow text-slate-400 hover:text-blue-500 transition-colors z-10"
+                  onclick="event.stopPropagation(); navigator.clipboard.writeText(window.location.origin+'/property-details.html?id=1').then(()=>{ const t=document.createElement('div'); t.className='fixed bottom-6 right-6 z-[200] bg-slate-900 text-white px-4 py-2 rounded-lg shadow-lg text-sm'; t.textContent='Link copied!'; document.body.appendChild(t); setTimeout(()=>t.remove(),2000); })">
+                  <span class="material-symbols-outlined text-[20px]">share</span>
+                </button>
+              </div>
+              <div class="p-5">
+                <h3 class="text-xl font-black text-slate-900">₹45 Lac<span
+                    class="text-[10px] font-normal text-slate-400">/mo</span></h3>
+                <p class="mt-1 mb-3 text-xs font-semibold text-slate-500">Apartment/ High Rise <span class="font-medium text-slate-400">· For Rent</span></p>
+                <p class="text-slate-500 text-sm font-medium mb-4 truncate">Bandra West, Mumbai</p>
+                <div class="flex flex-wrap items-center gap-y-2 gap-x-4 text-slate-400">
+                  <div class="flex items-center gap-1.5"><span
+                      class="material-symbols-outlined text-[18px]">bed</span><span
+                      class="text-xs font-black text-slate-900">1BHK</span></div>
+                  <div class="flex items-center gap-1.5"><span
+                      class="material-symbols-outlined text-[18px]">bathtub</span><span
+                      class="text-xs font-black text-slate-900">1</span></div>
+                  <div class="flex items-center gap-1.5"><span
+                      class="material-symbols-outlined text-[18px]">square_foot</span><span
+                      class="text-xs font-black text-slate-900">4,500 <span
+                        class="font-normal text-slate-400">sqft</span></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Pagination (Static) -->
+          <div class="mt-20 flex items-center justify-center gap-2">
+            <button
+              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-all">
+              <span class="material-symbols-outlined">arrow_back</span>
+            </button>
+            <button
+              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full bg-slate-900 text-white font-bold text-sm">1</button>
+            <button
+              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-white font-bold text-sm">2</button>
+            <button
+              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-all">
+              <span class="material-symbols-outlined">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </main>
+
+  <footer class="mt-auto border-t border-slate-200 bg-white px-6 py-10">
+    <div class="mx-auto grid max-w-[1280px] gap-8 md:grid-cols-[1.2fr_1fr_1fr]">
+      <div><a href="/index.html" class="text-lg font-black tracking-tight text-slate-900">ProjectX</a><p class="mt-2 max-w-sm text-sm leading-6 text-slate-500">Find homes and connect with property professionals across your area.</p></div>
+      <div><h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">Explore</h2><div class="mt-3 flex flex-col gap-2 text-sm font-semibold text-slate-600"><a href="/properties.html" class="hover:text-slate-950">Properties</a><a href="/map.html" class="hover:text-slate-950">Map search</a><a href="/brokers.html" class="hover:text-slate-950">Find a broker</a></div></div>
+      <div><h2 class="text-xs font-bold uppercase tracking-widest text-slate-400">ProjectX</h2><div class="mt-3 flex flex-col gap-2 text-sm font-semibold text-slate-600"><a href="/#site-directory" class="hover:text-slate-950">Site directory</a><a href="/terms.html" class="hover:text-slate-950">Terms of service</a><a href="/privacy.html" class="hover:text-slate-950">Privacy policy</a><a href="/login.html" class="hover:text-slate-950">Support</a></div></div>
+      <div class="border-t border-slate-100 pt-4 text-xs text-slate-400 md:col-span-3">© 2026 ProjectX India. All rights reserved.</div>
+    </div>
+  </footer>
+  <div id="filter-backdrop" class="filter-backdrop" aria-hidden="true"></div>
+  <style>
+    .intent-toggle { display:flex; align-items:center; padding:4px; border:1px solid #e2e8f0; border-radius:10px; background:white; }
+    .intent-option { border:0; border-radius:7px; padding:7px 14px; color:#64748b; background:transparent; font:700 13px Outfit,sans-serif; cursor:pointer; }
+    .intent-option.is-active { color:white; background:#0f172a; }
+    .property-filters { position:fixed; z-index:1200; inset:0 0 0 auto; width:min(92vw,420px); height:100dvh; overflow-y:auto; background:white; padding:24px; box-shadow:0 0 32px #0f172a33; transform:translateX(102%); visibility:hidden; transition:transform .22s ease,visibility .22s ease; }
+    .property-filters.mobile-open { transform:translateX(0); visibility:visible; }
+    .mobile-filter-actions { position:sticky; bottom:-24px; display:grid; gap:8px; margin:24px -24px -24px; padding:16px 24px 24px; background:white; border-top:1px solid #e2e8f0; }
+    .mobile-filter-actions button { min-height:48px; }
+    .filter-backdrop { display:none; position:fixed; z-index:1100; inset:0; background:#0f172a80; }
+    .filter-backdrop.is-visible { display:block; }
+    @media(min-width:1024px) { #close-property-filters { display:none; } }
+    @media(max-width:640px) {
+      main > div.max-w-\[1280px\] { padding:24px 16px; }
+      #listings-count-text { font-size:14px; }
+      #property-grid { gap:18px; }
+      .intent-option { padding:7px 11px; }
+    }
+  </style>
+  <script>
+    (() => {
+      const filters = document.getElementById('property-filters');
+      const toggle = document.getElementById('mobile-filter-toggle');
+      const backdrop = document.getElementById('filter-backdrop');
+      const applyButton = document.getElementById('apply-mobile-filters');
+      const setOpen = (open) => {
+        filters.classList.toggle('mobile-open', open);
+        backdrop.classList.toggle('is-visible', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        filters.setAttribute('aria-hidden', String(!open));
+        document.body.classList.toggle('overflow-hidden', open);
+      };
+      toggle.addEventListener('click', () => setOpen(!filters.classList.contains('mobile-open')));
+      backdrop.addEventListener('click', () => setOpen(false));
+      document.getElementById('close-property-filters')?.addEventListener('click', () => setOpen(false));
+      applyButton.addEventListener('click', () => {
+        window.applyPropertyPageFilters?.();
+        setOpen(false);
+      });
+      filters.addEventListener('click', (event) => {
+        if (event.target.closest('#clear-all-filters')) setOpen(false);
+      });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+      const applyFilters = () => {
+        const query = document.getElementById('listing-search-input')?.value.trim().toLowerCase() || '';
+        const types = [...document.querySelectorAll('input[name="type"]:checked')].map(input => input.value);
+        const beds = Number(document.querySelector('button[data-filter="beds"].is-selected')?.dataset.value || 0);
+        const baths = Number(document.querySelector('button[data-filter="baths"].is-selected')?.dataset.value || 0);
+        const minPrice = Number.parseFloat(document.getElementById('price-min')?.value) || 0;
+        const rawMax = Number.parseFloat(document.getElementById('price-max')?.value);
+        const intent = document.querySelector('.intent-option[aria-pressed="true"]')?.dataset.intent || 'Rent';
+        const recentDays = Number(document.getElementById('recent-listings-filter')?.value || 0);
+        const availableFrom = document.getElementById('available-from-filter')?.value || '';
+        const recentCutoff = recentDays ? Date.now() - recentDays * 86400000 : 0;
+        const activeCount = types.length + Number(beds > 0) + Number(baths > 0) + Number(minPrice > 0)
+          + Number(Number.isFinite(rawMax)) + Number(recentDays > 0) + Number(availableFrom !== '');
+        const filterCount = document.getElementById('property-filter-count');
+        if (filterCount) { filterCount.textContent = String(activeCount); filterCount.classList.toggle('hidden', activeCount === 0); }
+        let visible = 0;
+        document.querySelectorAll('#property-grid .property-card').forEach(card => {
+          const matches = (!query || `${card.dataset.title || ''} ${card.dataset.location || ''}`.toLowerCase().includes(query))
+            && (!types.length || types.includes(card.dataset.type))
+            && Number(card.dataset.beds || 0) >= beds
+            && Number(card.dataset.baths || 0) >= baths
+            && Number(card.dataset.price || 0) >= minPrice
+            && (!Number.isFinite(rawMax) || Number(card.dataset.price || 0) <= rawMax)
+            && (!recentDays || (Date.parse(card.dataset.date || '') >= recentCutoff))
+            && (!availableFrom || (card.dataset.availableFrom && card.dataset.availableFrom >= availableFrom))
+            && String(card.dataset.intent || '').toLowerCase() === intent.toLowerCase();
+          card.style.display = matches ? '' : 'none';
+          if (matches) visible++;
+        });
+        const count = document.getElementById('listings-count-text');
+        if (count) count.textContent = `Showing ${visible} exceptional listings in Mumbai & Delhi`;
+      };
+      window.applyPropertyPageFilters = applyFilters;
+      document.querySelectorAll('button[data-filter]').forEach(button => button.addEventListener('click', () => {
+        const group = button.dataset.filter;
+        document.querySelectorAll(`button[data-filter="${group}"]`).forEach(other => {
+          other.classList.remove('is-selected', 'bg-primary', 'text-on-primary');
+        });
+        button.classList.add('is-selected', 'bg-primary', 'text-on-primary');
+        if (!filters.classList.contains('mobile-open')) applyFilters();
+      }));
+      document.querySelectorAll('input[name="type"], #price-min, #price-max').forEach(input => input.addEventListener('change', () => {
+        if (!filters.classList.contains('mobile-open')) applyFilters();
+      }));
+      document.querySelectorAll('#recent-listings-filter, #available-from-filter').forEach(input => input.addEventListener('change', () => {
+        if (!filters.classList.contains('mobile-open')) applyFilters();
+      }));
+      document.querySelectorAll('.intent-option').forEach(button => button.addEventListener('click', () => {
+        const intent = button.dataset.intent;
+        document.querySelectorAll('.intent-option').forEach(option => {
+          const selected = option === button;
+          option.classList.toggle('is-active', selected);
+          option.setAttribute('aria-pressed', String(selected));
+        });
+        const url = new URL(window.location.href);
+        url.searchParams.set('intent', intent);
+        window.history.replaceState({}, '', url);
+        applyFilters();
+      }));
+      const initialIntent = new URLSearchParams(window.location.search).get('intent');
+      if (initialIntent) {
+        const initialButton = document.querySelector(`.intent-option[data-intent="${initialIntent.toLowerCase() === 'buy' ? 'Buy' : 'Rent'}"]`);
+        initialButton?.click();
+      }
+      document.getElementById('clear-all-filters')?.addEventListener('click', () => {
+        document.getElementById('listing-search-input').value = '';
+        document.querySelectorAll('input[name="type"]').forEach(input => { input.checked = false; });
+        document.getElementById('price-min').value = '';
+        document.getElementById('price-max').value = '';
+        document.getElementById('recent-listings-filter').value = '0';
+        document.getElementById('available-from-filter').value = '';
+        document.querySelectorAll('button[data-filter]').forEach(button => button.classList.remove('is-selected', 'bg-primary', 'text-on-primary'));
+        applyFilters();
+      });
+      document.getElementById('find-homes-btn')?.addEventListener('click', applyFilters);
+      document.getElementById('sort-dropdown')?.addEventListener('change', applyFilters);
+      applyFilters();
+    })();
+  </script>
+</body>
+
+</html>
