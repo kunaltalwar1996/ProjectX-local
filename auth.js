@@ -721,6 +721,37 @@ const roleHomePage = {
     'Guest':    'index.html'
 };
 
+function renderDirectoryAccount(role, signedIn) {
+    const content = document.getElementById('directory-account-content');
+    if (!content) return;
+
+    const link = (href, label) => `<a class="text-slate-700 transition hover:text-cyan-800" href="${window.toAppUrl(href)}">${label}<span class="float-right text-slate-400" aria-hidden="true">→</span></a>`;
+
+    if (!signedIn) {
+        content.innerHTML = `
+            <p>Sign in or join ProjectX to get started.</p>
+            <div class="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm font-semibold">
+                ${link('login.html', 'Sign in')}
+                ${link('signup.html', 'Create account')}
+            </div>`;
+        return;
+    }
+
+    const dashboards = {
+        'Broker': [['broker-dashboard.html', 'Broker dashboard'], ['sell.html', 'Manage properties']],
+        'Admin': [['admin-panel.html', 'Admin dashboard'], ['admin-listings.html', 'Manage listings']],
+        'Employee 1': [['employee-1.html', 'Employee 1 dashboard']],
+        'Employee 2': [['employee-2.html', 'Employee 2 dashboard']]
+    };
+
+    const roleLabel = role === 'Employee 1' || role === 'Employee 2' ? role : role;
+    const roleLinks = dashboards[role] || [];
+    content.innerHTML = `
+        <p class="font-semibold text-slate-600">Signed in as</p>
+        <p class="mt-1 text-base font-extrabold text-[#022135]">${roleLabel}</p>
+        ${roleLinks.length ? `<div class="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm font-semibold">${roleLinks.map(([href, label]) => link(href, label)).join('')}</div>` : ''}`;
+}
+
 const roleAllowedPages = {
     'Admin':    ['admin-panel.html', 'admin-listings.html', 'admin-listing-detail.html', 'broker-dashboard.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
     'Employee 1': ['employee-1.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
@@ -798,6 +829,8 @@ async function checkAuth() {
             }
         }
     }
+
+    renderDirectoryAccount(role || 'Guest', Boolean(session && role));
 
     if (isLoginPage) {
         if (session && role) {

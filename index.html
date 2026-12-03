@@ -367,24 +367,49 @@
     </div>
   </section>
 
-  <section id="site-directory" class="border-t border-slate-200 bg-slate-50 px-4 py-12 sm:px-6" aria-labelledby="site-directory-title">
+  <section id="site-directory" class="border-t border-slate-200 bg-[#f8f9fa] px-4 py-16 sm:px-6 lg:py-20" aria-labelledby="site-directory-title">
     <div class="mx-auto max-w-[1280px]">
-      <div class="mb-6 flex flex-wrap items-end justify-between gap-3"><div><p class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-700">Explore ProjectX</p><h2 id="site-directory-title" class="mt-1 text-2xl font-black tracking-tight text-slate-900">Site directory</h2></div><p class="max-w-md text-sm text-slate-500">Quick links to homes, brokers, and buyer account information.</p></div>
+      <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p class="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-cyan-700"><span class="h-1 w-6 rounded-full bg-cyan-500"></span>Explore ProjectX</p>
+          <h2 id="site-directory-title" class="mt-2 text-3xl font-black tracking-tight text-[#022135]">Everything in one place.</h2>
+        </div>
+        <p class="max-w-md text-sm leading-6 text-slate-600">Find your next home, connect with a broker, or get help with your account.</p>
+      </div>
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-2xl border border-slate-200 bg-white p-5"><h3 class="font-bold text-slate-900">Discover homes</h3><div class="mt-3 flex flex-col gap-2 text-sm font-semibold text-slate-600"><a class="hover:text-indigo-700" href="/properties.html">All properties</a><a class="hover:text-indigo-700" href="/map.html">Map search</a></div></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-5"><h3 class="font-bold text-slate-900">Broker profiles</h3><p class="mt-2 text-sm leading-5 text-slate-500">Browse brokers and open their profiles.</p><a class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-indigo-700 hover:text-indigo-900" href="/brokers.html">Browse brokers <span class="material-symbols-outlined text-base">arrow_forward</span></a></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-5"><h3 class="font-bold text-slate-900">Buyer account</h3><div class="mt-3 flex flex-col gap-2 text-sm font-semibold text-slate-600"><a class="hover:text-indigo-700" href="/login.html">Sign in</a><a class="hover:text-indigo-700" href="/signup.html">Create account</a></div></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-5"><h3 class="font-bold text-slate-900">Help & policies</h3><div class="mt-3 flex flex-col gap-2 text-sm font-semibold text-slate-600"><a class="hover:text-indigo-700" href="/terms.html">Terms of service</a><a class="hover:text-indigo-700" href="/privacy.html">Privacy policy</a><a class="hover:text-indigo-700" href="/login.html">Support</a></div></div>
+        <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-cyan-200 hover:shadow-lg hover:shadow-slate-900/5">
+          <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-800"><span class="material-symbols-outlined">home_work</span></div>
+          <h3 class="text-base font-extrabold text-[#022135]">Discover homes</h3>
+          <p class="mt-1 text-sm leading-5 text-slate-500">Explore verified homes across the city.</p>
+          <div class="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm font-semibold"><a class="text-slate-700 transition hover:text-cyan-800" href="/properties.html">All properties <span class="float-right text-slate-400">→</span></a><a class="text-slate-700 transition hover:text-cyan-800" href="/map.html">Map search <span class="float-right text-slate-400">→</span></a></div>
+        </article>
+        <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-cyan-200 hover:shadow-lg hover:shadow-slate-900/5">
+          <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-800"><span class="material-symbols-outlined">support_agent</span></div>
+          <h3 class="text-base font-extrabold text-[#022135]">Meet a broker</h3>
+          <p class="mt-1 text-sm leading-5 text-slate-500">Get local guidance from verified professionals.</p>
+          <a class="mt-5 inline-flex items-center gap-2 border-t border-slate-100 pt-4 text-sm font-bold text-[#022135] transition hover:text-cyan-800" href="/brokers.html">Browse brokers <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-cyan-200 hover:shadow-lg hover:shadow-slate-900/5">
+          <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-800"><span class="material-symbols-outlined">account_circle</span></div>
+          <h3 class="text-base font-extrabold text-[#022135]">Your account</h3>
+          <div id="directory-account-content" class="mt-1 text-sm leading-5 text-slate-500">Sign in or join ProjectX to get started.</div>
+        </article>
+        <article class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-cyan-200 hover:shadow-lg hover:shadow-slate-900/5">
+          <div class="mb-5 flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-800"><span class="material-symbols-outlined">help</span></div>
+          <h3 class="text-base font-extrabold text-[#022135]">Help & policies</h3>
+          <p class="mt-1 text-sm leading-5 text-slate-500">Answers and information about using ProjectX.</p>
+          <div class="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm font-semibold"><a class="text-slate-700 transition hover:text-cyan-800" href="/terms.html">Terms of service <span class="float-right text-slate-400">→</span></a><a class="text-slate-700 transition hover:text-cyan-800" href="/privacy.html">Privacy policy <span class="float-right text-slate-400">→</span></a><a class="text-slate-700 transition hover:text-cyan-800" href="/login.html">Support <span class="float-right text-slate-400">→</span></a></div>
+        </article>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="bg-white py-12 px-6 mt-auto">
+  <footer class="bg-white py-10 px-6 mt-auto">
     <div
       class="max-w-[1280px] mx-auto flex flex-col md:flex-row justify-between items-center gap-8 border-t border-slate-200 pt-8">
-      <div class="text-lg font-black tracking-tighter text-slate-900">ProjectX</div>
-      <div class="flex flex-wrap justify-center gap-x-8 gap-y-4 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+      <div class="text-lg font-black tracking-tighter text-[#022135]">ProjectX<span class="text-cyan-600">.</span></div>
+      <div class="flex flex-wrap justify-center gap-x-7 gap-y-4 text-[10px] font-bold uppercase tracking-widest text-slate-500">
         <a href="/properties.html" class="hover:text-slate-900">Properties</a>
         <a href="/map.html" class="hover:text-slate-900">Map Search</a>
         <a href="/brokers.html" class="hover:text-slate-900">Find a Broker</a>
