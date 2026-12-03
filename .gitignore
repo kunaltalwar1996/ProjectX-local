@@ -7,5 +7,5 @@ dist
 *.mkv
 *.exe
 *.zip
-.vscode/
+.env.local
 .env

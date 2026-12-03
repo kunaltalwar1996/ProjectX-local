@@ -17,6 +17,13 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script type="module" src="/auth.js"></script>
 <style data-page-styles>
+  #chat-list [data-conversation-id][aria-current="true"] {
+    background: #eef2ff;
+    box-shadow: inset 3px 0 #4f46e5;
+  }
+  #chat-list [data-conversation-id][aria-current="true"] .font-bold {
+    color: #312e81;
+  }
   .mobile-nav-btn.active-mobile-tab {
     color: #0f172a;
     background: #f1f5f9;

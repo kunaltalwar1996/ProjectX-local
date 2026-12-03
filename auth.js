@@ -933,6 +933,8 @@ function initAppPage() {
         const modeText    = document.getElementById('mode-text');
         const toggleBtn   = document.getElementById('toggle-mode-btn');
         const signInBtn   = document.getElementById('sign-in-btn');
+        const forgotPasswordBtn = document.getElementById('forgot-password-open');
+        const resetModal = document.getElementById('password-reset-modal');
         let selectedRole  = 'Buyer';
         const urlParams   = new URLSearchParams(window.location.search);
         let isSignUp      = (urlParams.get('mode') === 'signup') || (currentPage === 'signup.html');
@@ -999,6 +1001,7 @@ function initAppPage() {
             if (signInBtn) {
                 signInBtn.textContent = isSignUp ? 'Create Account' : 'Sign In';
             }
+            if (forgotPasswordBtn) forgotPasswordBtn.classList.toggle('hidden', isSignUp);
             if (modeText) {
                 modeText.innerHTML = staffLoginOnly && !adminSignupAllowed
                     ? 'Staff accounts are created by an Admin. Sign in with your assigned account.'
@@ -1029,9 +1032,168 @@ function initAppPage() {
             updateReferralBanner();
         }
 
+        // Password reset uses same-origin server endpoints. OTP values and
+            const requestForm = document.getElementById('password-reset-request-form');
+            const completeForm = document.getElementById('password-reset-complete-form');
+            const emailInput = document.getElementById('password-reset-email');
+            const otpInput = document.getElementById('password-reset-otp');
+            const errorBox = document.getElementById('password-reset-error');
+            const successBox = document.getElementById('password-reset-success');
+            const sendBtn = document.getElementById('password-reset-send');
+            const submitBtn = document.getElementById('password-reset-submit');
+            const resendBtn = document.getElementById('password-reset-resend');
+            const expiryLabel = document.getElementById('password-reset-expiry');
+            let expiresAt = 0;
+            let resendAt = 0;
+            let resetTimer = null;
+            let previousFocus = null;
+
+            const setResetMessage = (kind, message = '') => {
+                errorBox.textContent = '';
+                successBox.textContent = '';
+                errorBox.classList.add('hidden');
+                successBox.classList.add('hidden');
+                if (!message) return;
+                const box = kind === 'error' ? errorBox : successBox;
+                box.textContent = message;
+                box.classList.remove('hidden');
+            };
+            const resetStage = () => {
+                if (resetTimer) window.clearInterval(resetTimer);
+                resetTimer = null;
+                expiresAt = 0;
+                resendAt = 0;
+                requestForm.classList.remove('hidden');
+                completeForm.classList.add('hidden');
+                emailInput.disabled = false;
+                otpInput.value = '';
+                document.getElementById('password-reset-new-password').value = '';
+                document.getElementById('password-reset-confirm-password').value = '';
+                resendBtn.disabled = true;
+                resendBtn.textContent = 'Resend code in 60s';
+                expiryLabel.textContent = '03:00 remaining';
+            };
+            const updateResetTimers = () => {
+                const now = Date.now();
+                const secondsLeft = Math.max(0, Math.ceil((expiresAt - now) / 1000));
+                expiryLabel.textContent = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')} remaining`;
+                if (secondsLeft === 0) expiryLabel.textContent = 'Code expired';
+                const resendSeconds = Math.max(0, Math.ceil((resendAt - now) / 1000));
+                resendBtn.disabled = resendSeconds > 0;
+                resendBtn.textContent = resendSeconds ? `Resend code in ${resendSeconds}s` : 'Resend code';
+            };
+            const openReset = () => {
+                previousFocus = document.activeElement;
+                emailInput.value = document.getElementById('input-email')?.value?.trim() || '';
+                setResetMessage('');
+                resetStage();
+                resetModal.classList.remove('hidden');
+                resetModal.classList.add('flex');
+                window.setTimeout(() => emailInput.focus(), 0);
+            };
+            const closeReset = () => {
+                resetModal.classList.add('hidden');
+                resetModal.classList.remove('flex');
+                if (resetTimer) window.clearInterval(resetTimer);
+                resetTimer = null;
+                previousFocus?.focus?.();
+            };
+            const postResetRequest = async (url, body) => {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(body),
+                    credentials: 'same-origin'
+                });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || 'Something went wrong. Please try again.');
+                return result;
+            };
+            const requestCode = async (isResend = false) => {
+                const email = emailInput.value.trim().toLowerCase();
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    setResetMessage('error', 'Enter a valid email address.');
+                    emailInput.focus();
+                    return;
+                }
+                setResetMessage('');
+                sendBtn.disabled = true;
+                resendBtn.disabled = true;
+                if (isResend) resendBtn.textContent = 'Sending…';
+                else sendBtn.textContent = 'Sending code…';
+                try {
+                    const result = await postResetRequest('/api/password-reset/request', { email });
+                    emailInput.disabled = true;
+                    requestForm.classList.add('hidden');
+                    completeForm.classList.remove('hidden');
+                    expiresAt = result.expiresAt ? new Date(result.expiresAt).getTime() : Date.now() + 180000;
+                    resendAt = Date.now() + Number(result.resendAfter || 60) * 1000;
+                    setResetMessage('success', `A verification code was sent to ${email}. Check your inbox and spam folder.`);
+                    updateResetTimers();
+                    if (resetTimer) window.clearInterval(resetTimer);
+                    resetTimer = window.setInterval(updateResetTimers, 1000);
+                    otpInput.focus();
+                } catch (error) {
+                    setResetMessage('error', error.message);
+                    if (isResend) updateResetTimers();
+                } finally {
+                    sendBtn.disabled = false;
+                    sendBtn.innerHTML = '<span class="material-symbols-outlined text-lg">mail</span>Send verification code';
+                    if (!isResend) resendBtn.disabled = Date.now() < resendAt;
+                }
+            };
+
+            forgotPasswordBtn?.addEventListener('click', openReset);
+            document.getElementById('password-reset-close').addEventListener('click', closeReset);
+            document.getElementById('password-reset-cancel').addEventListener('click', closeReset);
+            resetModal.addEventListener('click', event => { if (event.target === resetModal) closeReset(); });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !resetModal.classList.contains('hidden')) closeReset();
+            });
+            document.getElementById('password-reset-change-email').addEventListener('click', () => {
+                resetStage();
+                setResetMessage('');
+                emailInput.focus();
+            });
+            requestForm.addEventListener('submit', event => { event.preventDefault(); requestCode(false); });
+            resendBtn.addEventListener('click', () => requestCode(true));
+            otpInput.addEventListener('input', () => { otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6); });
+            completeForm.addEventListener('submit', async event => {
+                event.preventDefault();
+                const email = emailInput.value.trim().toLowerCase();
+                const otp = otpInput.value.trim();
+                const password = document.getElementById('password-reset-new-password').value;
+                const confirmation = document.getElementById('password-reset-confirm-password').value;
+                if (Date.now() >= expiresAt) { setResetMessage('error', 'That code has expired. Request a new one to continue.'); return; }
+                if (!/^\d{6}$/.test(otp)) { setResetMessage('error', 'Enter the 6-digit code from your email.'); otpInput.focus(); return; }
+                if (password.length < 8 || password.length > 128) { setResetMessage('error', 'Use a password between 8 and 128 characters.'); return; }
+                if (password !== confirmation) { setResetMessage('error', 'The passwords do not match.'); document.getElementById('password-reset-confirm-password').focus(); return; }
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="material-symbols-outlined text-lg animate-spin">progress_activity</span>Verifying code…';
+                setResetMessage('');
+                try {
+                    await postResetRequest('/api/password-reset/complete', { email, otp, password });
+                    if (resetTimer) window.clearInterval(resetTimer);
+                    resetTimer = null;
+                    closeReset();
+                    document.getElementById('input-email').value = email;
+                    document.getElementById('input-password').value = '';
+                    showToast('Password reset successfully. Sign in with your new password.');
+                } catch (error) {
+                    setResetMessage('error', error.message);
+                    if (/expired|too many/i.test(error.message)) {
+                        resendAt = Math.min(resendAt || Date.now(), Date.now());
+                        updateResetTimers();
+                    }
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<span class="material-symbols-outlined text-lg">verified_user</span>Verify code and reset password';
+                }
+            });
+        }
+
         function resetRoleTabs() {
             roleButtons.forEach(b => {
-                b.className = 'flex-1 py-2.5 px-3 text-center text-[10px] font-black uppercase tracking-widest rounded-lg role-tab-inactive hover:text-slate-900 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400';
                 b.setAttribute('aria-pressed', 'false');
             });
         }
@@ -1769,10 +1931,17 @@ function initAppPage() {
                     })
                     .on('postgres_changes', {
                         event: 'UPDATE', schema: 'public', table: 'conversations', filter: `broker_id=eq.${user.id}`
-                    }, async () => {
+                    }, async (payload) => {
                         const listEl = document.getElementById('chat-list');
                         if (listEl && !document.getElementById('tab-messages').classList.contains('hidden')) {
-                            await window.initBrokerChat?.();
+                            const existingRow = Array.from(listEl.querySelectorAll('[data-conversation-id]'))
+                                .find(row => row.dataset.conversationId === String(payload.new.id));
+                            const newLastMessageAt = payload.new.last_message_at || '';
+                            // Opening a thread updates broker_last_read_at only. Avoid
+                            // rebuilding the conversation list for that read receipt.
+                            if (!existingRow || existingRow.dataset.lastMessageAt !== newLastMessageAt) {
+                                await window.initBrokerChat?.();
+                            }
                         }
                     })
                     .subscribe();
@@ -6110,6 +6279,64 @@ async function initBuyerMapPage() {
     }
 }
 
+function setupRecommendedListingsControls() {
+    const track = document.getElementById('recommended-listings-track');
+    const controls = document.getElementById('recommended-listings-controls');
+    const previous = document.getElementById('recommended-listings-prev');
+    const next = document.getElementById('recommended-listings-next');
+    if (!track || !controls || !previous || !next) return;
+
+    const update = () => {
+        const canScroll = track.scrollWidth > track.clientWidth + 4;
+        controls.classList.toggle('hidden', !canScroll);
+        controls.classList.toggle('flex', canScroll);
+        previous.disabled = track.scrollLeft <= 4;
+        next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    previous.onclick = () => track.scrollBy({ left: -Math.max(240, track.clientWidth * 0.85), behavior: 'smooth' });
+    next.onclick = () => track.scrollBy({ left: Math.max(240, track.clientWidth * 0.85), behavior: 'smooth' });
+    track.onscroll = update;
+    window.addEventListener('resize', update, { passive: true });
+    requestAnimationFrame(update);
+}
+
+async function loadRecommendedListings(currentListing) {
+    const track = document.getElementById('recommended-listings-track');
+    const subtitle = document.getElementById('recommended-listings-subtitle');
+    if (!track) return;
+    try {
+        const { data, error } = await supabase.rpc('get_recommended_listings', {
+            p_listing_id: currentListing.id,
+            p_limit: 6
+        });
+        if (error) throw error;
+        const rows = (data || []).map(row => ({ ...(row.listing || {}), distance_km: row.distance_km }));
+        if (!rows.length) {
+            track.innerHTML = '<div class="w-full rounded-2xl border border-slate-100 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-500">No similar listings are available right now.</div>';
+            if (subtitle) subtitle.textContent = 'We’ll show new matches here as they become available';
+            setupRecommendedListingsControls();
+            return;
+        }
+        track.innerHTML = rows.map(listing => {
+            const id = encodeURIComponent(String(listing.id));
+            const type = normalizePropertyType(listing.type || 'Property');
+            const distance = Number.isFinite(Number(listing.distance_km)) ? `${Number(listing.distance_km).toFixed(1)} km away` : 'More homes to explore';
+            const facts = [listing.beds !== null && listing.beds !== undefined ? formatBhk(listing.beds) : null,
+                listing.sqft ? `${Number(listing.sqft).toLocaleString('en-IN')} sq ft` : null].filter(Boolean).join(' · ');
+            return `<a href="property-details.html?id=${id}" class="group w-full shrink-0 snap-start overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md sm:w-[calc(50%-8px)] xl:w-[calc(33.333%-11px)]">
+                <div class="relative h-44 overflow-hidden bg-slate-100"><img loading="lazy" src="${escHtml(listing.img || MEDIA_PLACEHOLDER)}" onerror="this.onerror=null;this.src='${MEDIA_PLACEHOLDER}'" alt="${escHtml(listing.title || 'Recommended property')}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105"><span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-[10px] font-black uppercase tracking-wide text-slate-700">${escHtml(listing.intent === 'Rent' ? 'For Rent' : 'For Sale')}</span></div>
+                <div class="p-4"><p class="text-xs font-bold text-slate-500">${escHtml(type)}</p><h4 class="mt-1 truncate text-base font-black text-slate-900">${escHtml(listing.title || 'Property listing')}</h4><p class="mt-1 truncate text-sm font-medium text-slate-500">${escHtml(listing.location || '')}</p><div class="mt-3 flex min-h-5 items-center justify-between gap-2 text-[11px] font-semibold text-slate-400"><span class="truncate">${escHtml(facts || distance)}</span>${facts ? `<span class="shrink-0">${escHtml(distance)}</span>` : ''}</div><p class="mt-3 text-lg font-black text-slate-900">${formatListingPrice(listing.price, listing.intent, { html: true })}</p></div>
+            </a>`;
+        }).join('');
+        if (subtitle) subtitle.textContent = 'Similar homes nearby, matched by location, type, size and price';
+        setupRecommendedListingsControls();
+    } catch (error) {
+        console.error('Could not load recommended listings:', error);
+        track.innerHTML = '<div class="w-full rounded-2xl border border-slate-100 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-500">Recommended listings couldn’t be loaded. Please refresh to try again.</div>';
+        if (subtitle) subtitle.textContent = 'Similar homes picked for you';
+    }
+}
+
 async function initBuyerDetailsPage() {
     const id = new URLSearchParams(window.location.search).get('id');
     if (!id) return;
@@ -6147,6 +6374,9 @@ async function initBuyerDetailsPage() {
         setTimeout(() => { window.location.href = 'properties.html'; }, 2000);
         return;
     }
+
+    // Load recommendations independently so the detail page and its skeleton remain responsive.
+    void loadRecommendedListings(l);
 
     // Render Moderation History timeline for owner or staff
     if (isOwner || isStaff) {
@@ -7213,8 +7443,10 @@ window.initBrokerChat = async function initBrokerChat() {
         div.dataset.conversationId = c.id;
         div.dataset.buyerId = c.buyer_id;
         div.dataset.listingId = c.listing_id || '';
+        div.dataset.lastMessageAt = c.last_message_at || '';
         div.tabIndex = 0;
         div.setAttribute('role', 'button');
+        div.setAttribute('aria-current', 'false');
         div.className = `p-4 border-b border-slate-100 hover:bg-slate-50 cursor-pointer transition-all flex items-center gap-3 group relative ${isUnread ? 'bg-red-50/20' : ''}`;
         div.innerHTML = `
             <div class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${colorClass} shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-200">
@@ -7234,6 +7466,9 @@ window.initBrokerChat = async function initBrokerChat() {
             <span class="material-symbols-outlined text-slate-300 text-[16px] opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300">chevron_right</span>
         `;
         div.onclick = () => {
+            listEl.querySelectorAll('[data-conversation-id]').forEach(row => {
+                row.setAttribute('aria-current', row === div ? 'true' : 'false');
+            });
             unreadConversations.delete(conversationKey);
             updateSidebarMessagesBadge();
             div.classList.remove('bg-red-50/20');
@@ -7382,7 +7617,14 @@ window.loadChatMessages = async function loadChatMessages(buyerId, brokerId, lis
                 if (msgsEl.innerHTML.includes('No messages yet')) msgsEl.innerHTML = '';
                 window.renderMessage(payload.new, user.id, msgsEl);
                 msgsEl.scrollTop = msgsEl.scrollHeight;
-                window.setTimeout(() => window.initBrokerChat?.(), 150);
+                const row = Array.from(document.querySelectorAll('#chat-list [data-conversation-id]'))
+                    .find(item => item.dataset.conversationId === String(conversationId));
+                if (row) {
+                    row.dataset.lastMessageAt = payload.new.created_at || new Date().toISOString();
+                    const preview = row.querySelector('.chat-preview');
+                    if (preview) preview.textContent = `${String(payload.new.content || '').slice(0, 160)} · ${formatMsgTime(payload.new.created_at)}`;
+                    row.parentElement.prepend(row);
+                }
             }
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'listing_deals', filter: `broker_id=eq.${brokerId}` }, async payload => {

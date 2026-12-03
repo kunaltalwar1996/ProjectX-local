@@ -148,6 +148,12 @@
           </span>
         </div>
 
+        <section id="profile-rating-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" aria-label="Profile ratings">
+          <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Ratings</h3>
+          <div class="flex items-center gap-2"><span id="profile-rating-average" class="text-3xl font-black text-slate-900">0.0</span><span id="profile-rating-stars" class="text-amber-500 text-xl" aria-label="0 out of 5 stars">☆☆☆☆☆</span><span id="profile-rating-total" class="text-sm text-slate-500">(0)</span></div>
+          <div id="profile-rating-breakdown" class="mt-4 space-y-2"></div>
+        </section>
+
         <!-- Stats Card -->
         <div id="activity-card" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
           <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Activity</h3>
@@ -651,6 +657,31 @@
           viewerRole: viewerRole
         };
 
+        const { data: summaries, error: ratingError } = await supabase.rpc('get_profile_rating_summary', { p_profile_id: queryUserId });
+        if (ratingError) {
+          console.error('Could not load profile ratings:', ratingError);
+          // Fall back to the participant-readable ratings table if the summary RPC
+          // has not been deployed (or its schema cache is stale).
+          const { data: ratings, error: ratingsError } = await supabase
+            .from('transaction_ratings')
+            .select('rating')
+            .eq('ratee_id', queryUserId);
+          if (ratingsError) {
+            console.error('Could not load rating rows:', ratingsError);
+          } else {
+            const counts = [1, 2, 3, 4, 5].map(star => ratings.filter(row => Number(row.rating) === star).length);
+            const total = ratings.length;
+            buyerProfile.ratingSummary = {
+              average_rating: total ? Math.round(ratings.reduce((sum, row) => sum + Number(row.rating), 0) / total * 10) / 10 : 0,
+              total_ratings: total,
+              one_star: counts[0], two_star: counts[1], three_star: counts[2],
+              four_star: counts[3], five_star: counts[4]
+            };
+          }
+        } else {
+          buyerProfile.ratingSummary = Array.isArray(summaries) ? summaries[0] : summaries;
+        }
+
         if (isOwnProfile) {
           // Cache back
           localStorage.setItem(STORAGE_KEY, JSON.stringify(buyerProfile));
@@ -788,6 +819,25 @@
 
       document.getElementById('profile-display-name').textContent = profile.name || 'New User';
       document.getElementById('profile-display-email').textContent = profile.email || 'No email set';
+      const ratingCard = document.getElementById('profile-rating-card');
+      const ratingSummary = profile.ratingSummary;
+      if (ratingCard) {
+        ratingCard.classList.remove('hidden');
+        const average = Number(ratingSummary?.average_rating || 0);
+        document.getElementById('profile-rating-average').textContent = average.toFixed(1);
+        const roundedStars = Math.round(average);
+        const stars = document.getElementById('profile-rating-stars');
+        stars.textContent = `${'★'.repeat(roundedStars)}${'☆'.repeat(5 - roundedStars)}`;
+        stars.setAttribute('aria-label', `${average.toFixed(1)} out of 5 stars`);
+        document.getElementById('profile-rating-total').textContent = `(${Number(ratingSummary?.total_ratings || 0)})`;
+        const counts = [ratingSummary?.one_star, ratingSummary?.two_star, ratingSummary?.three_star, ratingSummary?.four_star, ratingSummary?.five_star].map(value => Number(value || 0));
+        const total = Number(ratingSummary?.total_ratings || 0);
+        document.getElementById('profile-rating-breakdown').innerHTML = counts.map((count, index) => {
+          const stars = index + 1;
+          const pct = total ? Math.round(count * 100 / total) : 0;
+          return `<div class="flex items-center gap-2 text-xs text-slate-500"><span class="w-8">${stars} ★</span><div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-amber-400" style="width:${pct}%"></div></div><span class="w-9 text-right">${pct}%</span></div>`;
+        }).join('');
+      }
 
       // Load form fields if elements are still input/textarea (i.e. not yet converted to display divs)
       const fieldName = document.getElementById('field-name');
