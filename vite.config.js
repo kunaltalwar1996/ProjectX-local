@@ -1,12 +1,16 @@
 import { defineConfig, loadEnv } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
+import publicSupabaseConfig from './lib/public-supabase-config.cjs'
 
 export default defineConfig(({ mode }) => {
   // Load server-only local API credentials from .env for the development
   // middleware. Variables without VITE_ are never injected into the browser.
   const localEnv = loadEnv(mode, process.cwd(), '')
-  for (const key of ['SUPABASE_URL', 'VITE_SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM', 'EMAIL_FROM', 'PASSWORD_RESET_OTP_SECRET']) {
+  for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEY', 'SMTP_HOST', 'SMTP_PORT', 'SMTP_SECURE', 'SMTP_USER', 'SMTP_PASS', 'SMTP_FROM', 'EMAIL_FROM', 'PASSWORD_RESET_OTP_SECRET']) {
     if (!process.env[key] && localEnv[key]) process.env[key] = localEnv[key]
+  }
+  if (!process.env.SUPABASE_URL && publicSupabaseConfig.supabaseUrl) {
+    process.env.SUPABASE_URL = publicSupabaseConfig.supabaseUrl
   }
 
   const passwordResetApi = (server) => {
@@ -21,6 +25,10 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
+  define: {
+    __SUPABASE_URL__: JSON.stringify(publicSupabaseConfig.supabaseUrl),
+    __SUPABASE_ANON_KEY__: JSON.stringify(publicSupabaseConfig.supabaseAnonKey)
+  },
   plugins: [
     tailwindcss(),
     {

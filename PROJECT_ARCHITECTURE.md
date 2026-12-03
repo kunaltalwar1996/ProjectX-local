@@ -27,7 +27,7 @@ The key architectural fact is that there is no project-owned application server 
 - `open-design/`: excluded from Vercel deployment by `.vercelignore`; no runtime imports found in the inventory.
 - `.cursor/`: local debug artifact, excluded from app architecture.
 - `node_modules/`: installed dependencies; not application source.
-- `.env`: contains `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Values intentionally not reproduced.
+- `.env.example`: provides the public Supabase URL and anon key consumed by the Vite client. `.env` remains for server-only secrets.
 
 # 4. Application Entry Points
 
@@ -67,7 +67,7 @@ Admin staff creation makes a `fetch` POST to the Supabase Edge Function `create-
 
 # 8. Authentication
 
-- Shared client: `lib/supabase.js` constructs a Supabase client from `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`.
+- Shared client: `lib/supabase.js` constructs a Supabase client from values read from `.env.example` and injected by Vite.
 - Signup/login UI: `auth.js` initializes the login/signup form. Signup calls `supabase.auth.signUp(...)`, then inserts a profile row into `profiles`; login calls `supabase.auth.signInWithPassword(...)`, reads/creates profile data and routes according to role. `login.html` contains referral lookup/CTA logic.
 - Staff login uses `staff-login.html` with shared `auth.js`; the exact credential and role gate logic is in the login handlers in `auth.js` and the staff panels' own checks.
 - Session validation is client-side through `supabase.auth.getSession()` and profile lookups. `checkAuth()` in `auth.js` does page allowlisting and role-home redirects. `admin-panel.html` and `employee-panel.html` independently call `checkAuth()` and require an exact role.
@@ -236,8 +236,8 @@ Vercel → static files + signup/shared-filter rewrites
 
 # 16. Environment Variables
 
-- `VITE_SUPABASE_URL` — Supabase project endpoint; used in `lib/supabase.js`; required for configured database/auth. The checked-in `.env` has a value, omitted here.
-- `VITE_SUPABASE_ANON_KEY` — public/anon Supabase client key; used in `lib/supabase.js`; required. It is a browser-exposed public key by design; security depends on RLS/policies, not secrecy.
+- `VITE_SUPABASE_URL` — Supabase project endpoint; read from `.env.example` and injected by Vite for browser code. Vite also uses it as the local password-reset API's `SUPABASE_URL` fallback; deployed API environments should set `SUPABASE_URL`.
+- `VITE_SUPABASE_ANON_KEY` — public/anon Supabase client key; read from `.env.example` and injected by Vite. It is a browser-exposed public key by design; security depends on RLS/policies, not secrecy.
 - `setup.html` also embeds its own Supabase URL/key literal rather than using the shared env-based client. Values intentionally omitted. This is duplicated configuration and can drift from `.env`.
 - No other `import.meta.env` variables were found in application source. Vercel environment configuration and Supabase secrets are not visible in this repo.
 

@@ -22,7 +22,7 @@ async function readBody(req) {
 }
 
 function getConfig() {
-  const rawSupabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '';
+  const rawSupabaseUrl = process.env.SUPABASE_URL || '';
   // Accept a URL even if an environment dashboard accidentally pasted several
   // KEY=value entries into this one value. Never include the raw value in errors.
   const supabaseUrl = rawSupabaseUrl.match(/https?:\/\/[^\s"'<>]+/i)?.[0]?.replace(/[),]+$/, '');
