@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html class="light" lang="en"><head>
+<html class="light scroll-smooth" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>EstatePro - Admin Panel</title>
@@ -13,6 +13,7 @@
 
     <link rel="stylesheet" href="/style.css">
 <script type="module" src="/auth.js"></script>
+    <script type="module" src="/lib/admin-sidebar-nav.js"></script>
 </head>
 <body class="estate-admin-theme bg-background text-on-background font-body-md antialiased flex flex-col md:flex-row min-h-screen">
 <!-- Mobile Sidebar Backdrop -->
@@ -33,25 +34,25 @@
 <!-- Main Navigation -->
 <nav class="flex-1 flex flex-col gap-1">
 <!-- Active Tab: Overview (Mappings: Dashboard/Analytics Intent) -->
-<a class="bg-surface-container-lowest dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 rounded-lg flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-panel.html">
+<a data-admin-nav="overview" class="bg-surface-container-lowest dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 rounded-lg flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="#overview">
 <span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
                 Overview
             </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-listings.html">
+<a data-admin-nav="listings" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-listings.html">
 <span class="material-symbols-outlined text-[20px]" data-icon="domain">domain</span>
                 Listings
             </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-panel.html#users">
+<a data-admin-nav="users" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="#users">
 <span class="material-symbols-outlined text-[20px]" data-icon="group">group</span>
                 Users &amp; Brokers
             </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out flex justify-between" href="/admin-panel.html#listings-moderation-list">
+<a data-admin-nav="workflow" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out flex justify-between" href="#listings-moderation-list">
 <div class="flex items-center gap-3">
 <span class="material-symbols-outlined text-[20px]" data-icon="support_agent">support_agent</span>
                     Listing Workflow
                 </div>
 </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-panel.html#broker-verification-card">
+<a data-admin-nav="verification" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="#broker-verification-card">
 <span class="material-symbols-outlined text-[20px]" data-icon="verified_user">verified_user</span>
                 Broker Verification
 </a>
@@ -81,7 +82,7 @@
 </header>
 
 <!-- Main Canvas -->
-<main class="flex-1 ml-0 md:ml-64 p-margin-mobile md:p-margin-desktop bg-background min-h-screen">
+<main id="overview" class="flex-1 ml-0 md:ml-64 p-margin-mobile md:p-margin-desktop bg-background min-h-screen scroll-mt-20">
 <div class="max-w-container-max mx-auto">
 <!-- Page Header -->
 <header class="flex flex-col md:flex-row md:items-end justify-between gap-stack-md mb-stack-lg border-b border-outline-variant pb-stack-sm">
@@ -90,7 +91,7 @@
 <p class="font-body-lg text-body-lg text-on-surface-variant mt-unit">Manage users, oversee broker verification, and monitor platform integrity.</p>
 </div>
 <div class="flex items-center gap-stack-sm">
-<button class="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<button id="admin-export-btn" type="button" disabled class="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low transition-colors disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2">
 <span class="material-symbols-outlined text-[18px]">download</span>
                         Export Log
                     </button>
@@ -150,7 +151,7 @@
 </div>
 </div>
 <!-- Section 2: User Management Table -->
-<div class="col-span-12 mb-stack-lg" id="users">
+<div class="col-span-12 mb-stack-lg scroll-mt-20" id="users">
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col h-full">
 <div class="p-stack-md border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
 <h3 class="font-h3 text-h3 text-on-background">User Management</h3>
@@ -207,12 +208,12 @@ Loading platform user profiles...
   <button class="status-filter-tab px-3 py-1.5 text-xs font-bold rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors" data-status="Active">Active</button>
   <button class="status-filter-tab px-3 py-1.5 text-xs font-bold rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors" data-status="Flagged">Flagged</button>
 </div>
-<div class="p-stack-md grid min-w-0 grid-cols-1 gap-stack-sm" id="listings-moderation-list">
+<div class="p-stack-md grid min-w-0 grid-cols-1 gap-stack-sm scroll-mt-20" id="listings-moderation-list">
 <div class="text-center py-8 text-on-surface-variant text-sm">Loading recent listings...</div>
 </div>
 </div>
 <!-- Broker Identity Verification Review Queue Card -->
-<div id="broker-verification-card" class="min-w-0 overflow-hidden bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm flex flex-col mb-stack-lg">
+<div id="broker-verification-card" class="min-w-0 overflow-hidden bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm flex flex-col mb-stack-lg scroll-mt-20">
   <div class="p-stack-md border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
     <div class="flex items-center gap-2">
       <span class="material-symbols-outlined text-indigo-600">verified_user</span>
@@ -330,6 +331,28 @@ Loading platform user profiles...
   </div>
 </div>
 
+<div id="admin-export-modal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm" aria-hidden="true">
+  <section role="dialog" aria-modal="true" aria-labelledby="admin-export-title" aria-describedby="admin-export-message" class="relative w-full max-w-md rounded-2xl border border-outline-variant bg-surface-container-lowest px-7 pb-7 pt-14 shadow-2xl">
+    <button id="admin-export-modal-close" type="button" aria-label="Close export" class="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-background">
+      <span class="material-symbols-outlined text-xl">close</span>
+    </button>
+    <div class="text-center">
+      <div id="admin-export-icon" class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-fixed text-primary">
+        <span class="material-symbols-outlined text-3xl">description</span>
+      </div>
+      <h2 id="admin-export-title" class="mt-4 text-xl font-bold text-on-background">Preparing your sheet</h2>
+      <p id="admin-export-message" aria-live="polite" class="mt-2 text-sm leading-6 text-on-surface-variant">Getting the admin dashboard data ready.</p>
+      <div id="admin-export-progress" class="mt-6 overflow-hidden rounded-full bg-surface-container-high" role="progressbar" aria-label="Preparing Excel report" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="admin-export-progress-bar" class="h-2.5 w-0 rounded-full bg-primary transition-all duration-300 ease-out"></div>
+      </div>
+      <a id="admin-export-download" class="mt-6 hidden flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:translate-y-0">
+        <span class="material-symbols-outlined text-xl">download</span>
+        Download Excel
+      </a>
+      <p id="admin-export-error" class="mt-4 hidden text-sm font-medium text-error"></p>
+    </div>
+  </section>
+</div>
 <script type="module">
 import { supabase } from './lib/supabase.js';
 import {
@@ -362,6 +385,229 @@ function withAdminDeadline(request, label, ms = 15000) {
     })
   ]).finally(() => clearTimeout(timer));
 }
+
+function adminExportDate(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date;
+}
+
+async function exportAdminDashboard() {
+  const button = document.getElementById('admin-export-btn');
+  if (!button || button.disabled || !adminDashboardReady) return;
+
+  const originalContent = button.innerHTML;
+  const run = { cancelled: false, completed: false, originalContent };
+  activeAdminExportRun = run;
+  button.disabled = true;
+  button.innerHTML = '<span class="material-symbols-outlined text-[18px]">hourglass_top</span> Preparing...';
+  openAdminExportModal();
+
+  try {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (run.cancelled) return;
+
+    const { stats, users, reviewers, workflowListings, workflowFilter, reports, listingNames, profileNames, identityResult } = adminExportData;
+    if (!adminDashboardReady || [stats, users, reviewers, workflowListings, reports, listingNames, profileNames, identityResult].some(value => value === null)) {
+      throw new Error('Some dashboard data is still loading or unavailable. Refresh the dashboard and try again.');
+    }
+    if (Object.values(stats).some(value => value === null)) {
+      throw new Error('One or more dashboard summary counts could not be loaded. Refresh and retry the export.');
+    }
+    if (workflowFilter !== currentStatusFilter) {
+      throw new Error('The listing filter is updating. Please retry the export in a moment.');
+    }
+
+    setAdminExportModalState({
+      title: 'Organizing your report',
+      message: 'Formatting the dashboard data into clear Excel sheets.',
+      icon: 'table_view',
+      progressPercent: 35
+    });
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (run.cancelled) return;
+
+    const reviewerNames = new Map(reviewers.map(reviewer => [reviewer.id, reviewer.full_name]));
+    const userCounts = { Admin: 0, Employees: 0, Broker: 0, Buyer: 0 };
+    users.forEach(user => {
+      if (user.role === 'Employee') userCounts.Employees += 1;
+      else if (Object.prototype.hasOwnProperty.call(userCounts, user.role)) userCounts[user.role] += 1;
+      else userCounts.Buyer += 1;
+    });
+    const userTotal = users.length || 1;
+    const identityQueue = identityResult.queue || [];
+    const verificationCount = identityResult.unsupported ? 'Unavailable' : identityQueue.length;
+    const brokerVerificationRows = identityResult.unsupported
+      ? [['N/A', 'N/A', 'N/A', 'N/A', identityResult.message || 'Unavailable (database migration pending)']]
+      : identityQueue.map(item => [
+        item.submission_id || item.id || 'N/A',
+        item.broker_name || item.full_name || 'N/A',
+        item.document_type || 'Identity Document',
+        adminExportDate(item.submitted_at || item.created_at) || 'N/A',
+        item.status || 'Pending'
+      ]);
+
+    const sheets = [
+      {
+        name: 'Summary',
+        columns: ['Metric / Data Set', 'Value', 'Details'],
+        columnWidths: [34, 28, 72],
+        columnFormats: { 1: 'date' },
+        rows: [
+          ['Exported At', new Date(), 'Workbook generation time (UTC)'],
+          ['Listing Workflow Filter', currentStatusFilter, 'Status filter selected on the dashboard'],
+          ['Listings Included', workflowListings.length, 'Latest 20 matching records shown in the dashboard queue'],
+          ...Object.entries(stats).map(([metric, value]) => [metric, value, 'Exact count returned by the dashboard query']),
+          ['User Detail Records', users.length, 'Profile rows included in the Users worksheet'],
+          ['Reviewer Records', reviewers.length, 'Reviewer profiles included in the Reviewers worksheet'],
+          ['Broker Verification Records', verificationCount, identityResult.unsupported
+            ? identityResult.message || 'Queue is pending a database migration'
+            : 'Pending verification submissions included in the Broker Verification worksheet'],
+          ['Report Records', reports.length, 'Reported issues included in the Reports worksheet'],
+          ['Workbook Contents', '7 worksheets', 'Summary, Users, Platform Breakdown, Listing Workflow, Reviewers, Broker Verification, and Reports'],
+          ['Data Notes', 'N/A means the source field was empty', 'Counts are exact query totals; record worksheets contain the corresponding dashboard query rows']
+        ]
+      },
+      {
+        name: 'Users',
+        columns: ['User ID', 'Full Name', 'Email', 'Role', 'Employee Type', 'Last Updated', 'Presence'],
+        columnWidths: [40, 32, 38, 20, 26, 24, 16],
+        columnFormats: { 5: 'date' },
+        rows: users.map(user => [
+          user.id,
+          user.full_name || 'Anonymous User',
+          user.email || 'N/A',
+          user.role || 'Buyer',
+          user.employee_type || 'N/A',
+          adminExportDate(user.updated_at) || 'N/A',
+          user.updated_at && Date.now() - new Date(user.updated_at).getTime() < 3600000 ? 'Active' : 'Offline'
+        ])
+      },
+      {
+        name: 'Platform Breakdown',
+        columns: ['Role Group', 'Users', 'Percentage'],
+        columnWidths: [28, 20, 20],
+        columnFormats: { 2: 'percentage' },
+        rows: [
+          ['Admins', userCounts.Admin, userCounts.Admin / userTotal],
+          ['Employees', userCounts.Employees, userCounts.Employees / userTotal],
+          ['Brokers', userCounts.Broker, userCounts.Broker / userTotal],
+          ['Buyers', userCounts.Buyer, userCounts.Buyer / userTotal]
+        ]
+      },
+      {
+        name: 'Listing Workflow',
+        columns: ['Listing ID', 'Title', 'Location', 'Price (INR)', 'Status', 'Broker ID', 'Virtual Verifier', 'Field Agent', 'Created At'],
+        columnWidths: [40, 40, 30, 22, 20, 40, 34, 34, 24],
+        columnFormats: { 3: 'currency', 8: 'date' },
+        rows: workflowListings.map(listing => [
+          listing.id,
+          listing.title || 'Untitled listing',
+          listing.location || 'N/A',
+          listing.price ?? 'N/A',
+          listing.status || 'N/A',
+          listing.broker_id || 'N/A',
+          reviewerNames.get(listing.assigned_virtual_verifier_id) || listing.assigned_virtual_verifier_id || 'Unassigned',
+          reviewerNames.get(listing.assigned_field_agent_id) || listing.assigned_field_agent_id || 'Unassigned',
+          adminExportDate(listing.created_at) || 'N/A'
+        ])
+      },
+      {
+        name: 'Reviewers',
+        columns: ['User ID', 'Full Name', 'Role', 'Employee Type'],
+        columnWidths: [40, 36, 20, 26],
+        rows: reviewers.map(reviewer => [
+          reviewer.id,
+          reviewer.full_name || 'N/A',
+          reviewer.role || 'N/A',
+          reviewer.employee_type || 'N/A'
+        ])
+      },
+      {
+        name: 'Broker Verification',
+        columns: ['Submission ID', 'Broker', 'Document Type', 'Submitted At', 'Queue Status'],
+        columnWidths: [40, 36, 28, 24, 58],
+        columnFormats: { 3: 'date' },
+        rows: brokerVerificationRows
+      },
+      {
+        name: 'Reports',
+        columns: ['Report ID', 'Created At', 'Reporter', 'Reporter Role', 'Target Type', 'Target', 'Reason', 'Description', 'Status'],
+        columnWidths: [40, 24, 34, 22, 20, 52, 38, 68, 20],
+        columnFormats: { 1: 'date' },
+        rows: reports.map(report => {
+          const reporter = Array.isArray(report.profiles) ? report.profiles[0] : report.profiles;
+          let targetName = 'Unknown Target';
+          if (report.target_type === 'listing') {
+            targetName = listingNames.get(report.target_id) || `Listing ID: ${report.target_id}`;
+          } else if (report.target_type === 'profile') {
+            targetName = profileNames.get(report.target_id) || `User ID: ${report.target_id}`;
+          } else if (report.target_type === 'message') {
+            targetName = `Message ID: ${report.target_id}`;
+          }
+          return [
+            report.id,
+            adminExportDate(report.created_at),
+            reporter?.full_name || 'Unknown Reporter',
+            reporter?.role || 'User',
+            report.target_type || '',
+            targetName,
+            report.reason || 'N/A',
+            report.description || 'N/A',
+            report.status || 'N/A'
+          ];
+        })
+      }
+    ];
+
+    setAdminExportModalState({
+      title: 'Finishing your sheet',
+      message: 'Applying column formatting and preparing each worksheet.',
+      icon: 'table_view',
+      progressPercent: 68
+    });
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    if (run.cancelled) return;
+
+    const { createAdminWorkbook } = await import('./lib/admin-xlsx-export.js');
+    const workbookBytes = createAdminWorkbook(sheets);
+    if (run.cancelled) return;
+    run.file = new Blob([workbookBytes], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    run.fileName = `admin-dashboard-${new Date().toISOString().replace(/[:.]/g, '-')}.xlsx`;
+    run.downloadUrl = URL.createObjectURL(run.file);
+    const downloadLink = document.getElementById('admin-export-download');
+    downloadLink.href = run.downloadUrl;
+    downloadLink.download = run.fileName;
+    downloadLink.setAttribute('data-no-ajax', '');
+    run.ready = true;
+    setAdminExportModalState({
+      title: 'Your sheet is ready',
+      message: 'Click below to download. Open the .xlsx file in Excel or another spreadsheet app.',
+      icon: 'task_alt',
+      progressPercent: 85,
+      ready: true
+    });
+  } catch (error) {
+    if (run.cancelled) return;
+    console.error('Admin dashboard export failed:', error);
+    setAdminExportModalState({
+      title: 'Export could not be prepared',
+      message: 'No file was downloaded. Close this card and retry after the dashboard data is available.',
+      icon: 'error',
+      error: error.message || 'Unable to prepare the workbook.'
+    });
+  } finally {
+    if (!run.ready && !run.completed && activeAdminExportRun === run) {
+      activeAdminExportRun = null;
+      button.disabled = false;
+      button.innerHTML = originalContent;
+    }
+  }
+}
+
+document.getElementById('admin-export-btn')?.addEventListener('click', exportAdminDashboard);
 
 function showAdminDataError(message) {
   const safeMessage = escHtml(message || 'Unable to load admin data.');
@@ -400,6 +646,138 @@ function getRelativeTime(isoString) {
 // Check session & role on boot
 let session = null;
 let currentStatusFilter = 'All';
+let adminDashboardReady = false;
+let activeAdminExportRun = null;
+const adminExportData = {
+  stats: null,
+  users: null,
+  reviewers: null,
+  workflowListings: null,
+  workflowFilter: null,
+  reports: null,
+  listingNames: null,
+  profileNames: null,
+  identityResult: null
+};
+
+function setAdminExportModalState({ title, message, icon, progressPercent, ready = false, complete = false, error = '' }) {
+  document.getElementById('admin-export-title').textContent = title;
+  document.getElementById('admin-export-message').textContent = message;
+  document.querySelector('#admin-export-icon span').textContent = icon;
+  document.getElementById('admin-export-icon').className = complete
+    ? 'mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-800'
+    : 'mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-fixed text-primary';
+  document.getElementById('admin-export-progress').classList.toggle('hidden', Boolean(error));
+  const progressElement = document.getElementById('admin-export-progress');
+  const currentProgress = progressPercent !== undefined
+    ? progressPercent
+    : activeAdminExportRun?.progressPercent || 0;
+  const progressValue = complete ? 100 : Math.min(100, Math.max(0, Number(currentProgress) || 0));
+  progressElement.setAttribute('aria-valuenow', String(progressValue));
+  document.getElementById('admin-export-download').classList.toggle('hidden', !ready);
+  document.getElementById('admin-export-error').textContent = error;
+  document.getElementById('admin-export-error').classList.toggle('hidden', !error);
+  const progressBar = document.getElementById('admin-export-progress-bar');
+  progressBar.style.width = `${progressValue}%`;
+  progressBar.className = `h-2.5 rounded-full transition-all duration-300 ease-out ${complete ? 'bg-emerald-500' : error ? 'bg-error' : 'bg-primary'}`;
+  if (activeAdminExportRun) activeAdminExportRun.progressPercent = progressValue;
+}
+
+function closeAdminExportModal() {
+  if (activeAdminExportRun && !activeAdminExportRun.completed) {
+    activeAdminExportRun.cancelled = true;
+    if (activeAdminExportRun.downloadUrl) URL.revokeObjectURL(activeAdminExportRun.downloadUrl);
+    const exportButton = document.getElementById('admin-export-btn');
+    if (exportButton) {
+      exportButton.disabled = false;
+      exportButton.innerHTML = activeAdminExportRun.originalContent;
+    }
+    activeAdminExportRun = null;
+  }
+  const modal = document.getElementById('admin-export-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  modal.setAttribute('aria-hidden', 'true');
+  document.getElementById('admin-export-btn')?.focus();
+}
+
+function openAdminExportModal() {
+  const modal = document.getElementById('admin-export-modal');
+  const progressBar = document.getElementById('admin-export-progress-bar');
+  const downloadLink = document.getElementById('admin-export-download');
+  downloadLink.removeAttribute('href');
+  downloadLink.removeAttribute('download');
+  progressBar.style.width = '0%';
+  progressBar.className = 'h-2.5 rounded-full bg-primary transition-all duration-300 ease-out';
+  document.getElementById('admin-export-download').classList.add('hidden');
+  setAdminExportModalState({
+    title: 'Preparing your sheet',
+    message: 'Getting the latest admin dashboard data ready.',
+    icon: 'description',
+    progressPercent: 5
+  });
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  modal.setAttribute('aria-hidden', 'false');
+  document.getElementById('admin-export-modal-close').focus();
+}
+
+document.getElementById('admin-export-modal-close')?.addEventListener('click', closeAdminExportModal);
+document.getElementById('admin-export-download')?.addEventListener('click', () => {
+  const run = activeAdminExportRun;
+  if (!run || !run.ready || run.cancelled) return;
+
+  try {
+    run.completed = true;
+    setAdminExportModalState({
+      title: 'Download started',
+      message: 'Your workbook download has started. Check your browser’s Downloads panel.',
+      icon: 'download',
+      progressPercent: 100,
+      ready: true
+    });
+    setTimeout(() => URL.revokeObjectURL(run.downloadUrl), 60000);
+    setTimeout(() => {
+      if (activeAdminExportRun !== run) return;
+      activeAdminExportRun = null;
+      const exportButton = document.getElementById('admin-export-btn');
+      if (exportButton) {
+        exportButton.disabled = false;
+        exportButton.innerHTML = run.originalContent;
+      }
+      closeAdminExportModal();
+    }, 1400);
+  } catch (error) {
+    if (run.cancelled) return;
+    console.error('Admin workbook download failed:', error);
+    setAdminExportModalState({
+      title: 'Download could not start',
+      message: 'The workbook is ready, but the browser could not start the download. Close this card and retry.',
+      icon: 'error',
+      error: error.message || 'Browser download failed.'
+    });
+  }
+});
+document.getElementById('admin-export-modal')?.addEventListener('click', event => {
+  if (event.target.id === 'admin-export-modal') closeAdminExportModal();
+});
+document.addEventListener('keydown', event => {
+  const modal = document.getElementById('admin-export-modal');
+  if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeAdminExportModal();
+});
+
+function scrollToRequestedAdminSection() {
+  const sectionId = window.location.hash.slice(1);
+  const section = document.getElementById(sectionId);
+  if (!section) return;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
 async function checkAuth() {
   try {
     const { data, error: sessionError } = await withAdminDeadline(supabase.auth.getSession(), 'Session check');
@@ -422,9 +800,14 @@ async function checkAuth() {
 
     setupFilterTabs();
     await Promise.all([loadStats(), loadUsers(), loadListingsModeration(), loadReports(), loadAdminBrokerVerificationQueue()]);
+    adminDashboardReady = true;
+    const exportButton = document.getElementById('admin-export-btn');
+    if (exportButton) exportButton.disabled = false;
   } catch (error) {
     console.error('Admin page initialization failed:', error);
     showAdminDataError(error.message);
+  } finally {
+    scrollToRequestedAdminSection();
   }
 }
 
@@ -456,16 +839,19 @@ async function loadAdminBrokerVerificationQueue() {
   }
 
   if (!tbody) return;
+  adminExportData.identityResult = null;
 
   try {
     const { queue: items, unsupported, message } = await getIdentityReviewQueue();
 
     if (unsupported) {
+      adminExportData.identityResult = { queue: [], unsupported: true, message };
       if (badge) badge.textContent = 'Pending Migration';
       tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-on-surface-variant text-sm">${escHtml(message || 'Broker identity verification RPCs awaiting database deployment.')}</td></tr>`;
       return;
     }
 
+    adminExportData.identityResult = { queue: items, unsupported: false };
     if (badge) badge.textContent = `${items.length} Pending`;
 
     if (!items.length) {
@@ -564,6 +950,7 @@ async function loadAdminBrokerVerificationQueue() {
       });
     });
   } catch (err) {
+    adminExportData.identityResult = null;
     console.error('Failed to load admin broker verification queue:', err);
     tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-error text-sm">Failed to load verification queue: ${escHtml(err.message)}</td></tr>`;
   }
@@ -581,6 +968,7 @@ window.logout = async () => {
 
 // 1. Stats Loading
 async function loadStats() {
+  adminExportData.stats = null;
   const specs = [
     ['stat-total-users', supabase.from('profiles').select('id', { count: 'exact', head: true })],
     ['stat-active-listings', supabase.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'Active')],
@@ -588,24 +976,35 @@ async function loadStats() {
     ['stat-total-inquiries', supabase.from('inquiries').select('id', { count: 'exact', head: true })]
   ];
   const results = await Promise.allSettled(specs.map(([id, request]) => withAdminDeadline(request, id)));
+  const freshStats = {};
+  const statNames = {
+    'stat-total-users': 'Total Users',
+    'stat-active-listings': 'Active Listings',
+    'stat-total-brokers': 'Total Brokers',
+    'stat-total-inquiries': 'Total Inquiries'
+  };
   results.forEach((result, index) => {
     const [id] = specs[index];
     const el = document.getElementById(id);
-    if (!el) return;
     if (result.status === 'fulfilled' && !result.value.error) {
+      freshStats[statNames[id]] = Number(result.value.count || 0);
+      if (!el) return;
       el.textContent = Number(result.value.count || 0).toLocaleString();
       if (id === 'stat-active-listings') document.getElementById('active-listings-badge').textContent = `${result.value.count || 0} Active`;
     } else {
       const error = result.status === 'rejected' ? result.reason : result.value.error;
       console.error(`Failed to load ${id}:`, error);
-      el.textContent = 'Unavailable';
+      freshStats[statNames[id]] = null;
+      if (el) el.textContent = 'Unavailable';
     }
   });
+  adminExportData.stats = freshStats;
 }
 
 // 2. User Management Loading and Search
 let allUsers = [];
 async function loadUsers() {
+  adminExportData.users = null;
   const { data, error } = await withAdminDeadline(supabase
     .from('profiles')
     .select('id, full_name, email, role, employee_type, updated_at')
@@ -621,6 +1020,7 @@ async function loadUsers() {
   }
 
   allUsers = data || [];
+  adminExportData.users = allUsers;
   renderUserTable(allUsers);
   renderPlatformBreakdown(allUsers);
 }
@@ -825,6 +1225,9 @@ document.addEventListener('DOMContentLoaded', () => {
 // 4. Property Listings Moderation Queue
 async function loadListingsModeration() {
   const container = document.getElementById('listings-moderation-list');
+  adminExportData.reviewers = null;
+  adminExportData.workflowListings = null;
+  adminExportData.workflowFilter = null;
   const { data: staff, error: staffError } = await withAdminDeadline(supabase
       .from('profiles')
       .select('id, full_name, role, employee_type')
@@ -846,6 +1249,9 @@ async function loadListingsModeration() {
     container.innerHTML = `<div class="text-center py-8 text-error text-sm">Could not load listings: ${escHtml(error.message)}</div>`;
     return;
   }
+  adminExportData.reviewers = staffList;
+  adminExportData.workflowListings = listings || [];
+  adminExportData.workflowFilter = currentStatusFilter;
   if (!listings || listings.length === 0) {
     container.innerHTML = `
       <div class="text-center py-8 text-on-surface-variant text-sm">
@@ -1121,6 +1527,9 @@ function escHtml(str) {
 }
 
 async function loadReports() {
+  adminExportData.reports = null;
+  adminExportData.listingNames = null;
+  adminExportData.profileNames = null;
   try {
     const { data: reports, error } = await withAdminDeadline(supabase
         .from('reports')
@@ -1139,6 +1548,7 @@ async function loadReports() {
         return;
     }
 
+    adminExportData.reports = reports || [];
     const pendingCount = reports ? reports.filter(r => r.status === 'Pending').length : 0;
     if (badge) {
         badge.textContent = `${pendingCount} Pending`;
@@ -1152,6 +1562,8 @@ async function loadReports() {
     if (!tbody) return;
 
     if (!reports || reports.length === 0) {
+        adminExportData.listingNames = new Map();
+        adminExportData.profileNames = new Map();
         tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">No reports submitted yet.</td></tr>';
         return;
     }
@@ -1167,6 +1579,8 @@ async function loadReports() {
     if (listings) listings.forEach(l => listingsMap[l.id] = l.title);
     const profilesMap = {};
     if (profiles) profiles.forEach(p => profilesMap[p.id] = p.full_name);
+    adminExportData.listingNames = new Map((listings || []).map(listing => [listing.id, listing.title]));
+    adminExportData.profileNames = new Map((profiles || []).map(profile => [profile.id, profile.full_name]));
 
     tbody.innerHTML = reports.map(r => {
         const reporterName = r.profiles ? r.profiles.full_name : 'Unknown Reporter';
@@ -1264,6 +1678,9 @@ async function loadReports() {
                 if (typeof loadStats === 'function') loadStats();
                 if (typeof loadListingsModeration === 'function') loadListingsModeration();
             } catch (err) {
+                adminExportData.reports = null;
+                adminExportData.listingNames = null;
+                adminExportData.profileNames = null;
                 console.error(err);
                 showAdminToast(err.message, true);
             }

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html class="light" lang="en"><head>
+<html class="light scroll-smooth" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>EstatePro - Admin Panel</title>
@@ -10,11 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 
-
-  <script type="module" crossorigin src="/assets/adminPanel-CNHGSLzP.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/auth-BhIK_joT.js">
-  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-DO11B3we.js">
-  <link rel="stylesheet" crossorigin href="/assets/style-BALc7HzF.css">
+
+  <script type="module" crossorigin src="/assets/adminPanel-BIr6x82I.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/shared-footer-jOHl70YR.js">
+  <link rel="modulepreload" crossorigin href="/assets/auth-xCm3grUR.js">
+  <link rel="modulepreload" crossorigin href="/assets/admin-sidebar-nav-Cfi9dD8e.js">
+  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-mUBg9ivZ.js">
+  <link rel="stylesheet" crossorigin href="/assets/shared-footer-BCKHuv5A.css">
 </head>
 <body class="estate-admin-theme bg-background text-on-background font-body-md antialiased flex flex-col md:flex-row min-h-screen">
 <!-- Mobile Sidebar Backdrop -->
@@ -35,25 +37,25 @@
 <!-- Main Navigation -->
 <nav class="flex-1 flex flex-col gap-1">
 <!-- Active Tab: Overview (Mappings: Dashboard/Analytics Intent) -->
-<a class="bg-surface-container-lowest dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 rounded-lg flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-panel.html">
+<a data-admin-nav="overview" class="bg-surface-container-lowest dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm ring-1 ring-slate-200 dark:ring-slate-800 rounded-lg flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="#overview">
 <span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
                 Overview
             </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-listings.html">
+<a data-admin-nav="listings" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-listings.html">
 <span class="material-symbols-outlined text-[20px]" data-icon="domain">domain</span>
                 Listings
             </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-panel.html#users">
+<a data-admin-nav="users" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="#users">
 <span class="material-symbols-outlined text-[20px]" data-icon="group">group</span>
                 Users &amp; Brokers
             </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out flex justify-between" href="/admin-panel.html#listings-moderation-list">
+<a data-admin-nav="workflow" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out flex justify-between" href="#listings-moderation-list">
 <div class="flex items-center gap-3">
 <span class="material-symbols-outlined text-[20px]" data-icon="support_agent">support_agent</span>
                     Listing Workflow
                 </div>
 </a>
-<a class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="/admin-panel.html#broker-verification-card">
+<a data-admin-nav="verification" class="text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-900 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-3 px-3 py-2.5 transition-all duration-200 ease-in-out" href="#broker-verification-card">
 <span class="material-symbols-outlined text-[20px]" data-icon="verified_user">verified_user</span>
                 Broker Verification
 </a>
@@ -83,7 +85,7 @@
 </header>
 
 <!-- Main Canvas -->
-<main class="flex-1 ml-0 md:ml-64 p-margin-mobile md:p-margin-desktop bg-background min-h-screen">
+<main id="overview" class="flex-1 ml-0 md:ml-64 p-margin-mobile md:p-margin-desktop bg-background min-h-screen scroll-mt-20">
 <div class="max-w-container-max mx-auto">
 <!-- Page Header -->
 <header class="flex flex-col md:flex-row md:items-end justify-between gap-stack-md mb-stack-lg border-b border-outline-variant pb-stack-sm">
@@ -92,7 +94,7 @@
 <p class="font-body-lg text-body-lg text-on-surface-variant mt-unit">Manage users, oversee broker verification, and monitor platform integrity.</p>
 </div>
 <div class="flex items-center gap-stack-sm">
-<button class="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<button id="admin-export-btn" type="button" class="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-2">
 <span class="material-symbols-outlined text-[18px]">download</span>
                         Export Log
                     </button>
@@ -152,7 +154,7 @@
 </div>
 </div>
 <!-- Section 2: User Management Table -->
-<div class="col-span-12 mb-stack-lg" id="users">
+<div class="col-span-12 mb-stack-lg scroll-mt-20" id="users">
 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col h-full">
 <div class="p-stack-md border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
 <h3 class="font-h3 text-h3 text-on-background">User Management</h3>
@@ -209,12 +211,12 @@ Loading platform user profiles...
   <button class="status-filter-tab px-3 py-1.5 text-xs font-bold rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors" data-status="Active">Active</button>
   <button class="status-filter-tab px-3 py-1.5 text-xs font-bold rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors" data-status="Flagged">Flagged</button>
 </div>
-<div class="p-stack-md grid min-w-0 grid-cols-1 gap-stack-sm" id="listings-moderation-list">
+<div class="p-stack-md grid min-w-0 grid-cols-1 gap-stack-sm scroll-mt-20" id="listings-moderation-list">
 <div class="text-center py-8 text-on-surface-variant text-sm">Loading recent listings...</div>
 </div>
 </div>
 <!-- Broker Identity Verification Review Queue Card -->
-<div id="broker-verification-card" class="min-w-0 overflow-hidden bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm flex flex-col mb-stack-lg">
+<div id="broker-verification-card" class="min-w-0 overflow-hidden bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm flex flex-col mb-stack-lg scroll-mt-20">
   <div class="p-stack-md border-b border-outline-variant flex items-center justify-between bg-surface-container-low">
     <div class="flex items-center gap-2">
       <span class="material-symbols-outlined text-indigo-600">verified_user</span>

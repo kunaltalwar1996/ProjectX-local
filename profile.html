@@ -78,24 +78,6 @@
         <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
           href="/map.html">Search Your Home</a>
 
-        <!-- Services Dropdown -->
-        <div class="relative group">
-          <button class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1 flex items-center gap-1">
-            Services
-            <span class="material-symbols-outlined text-[16px]">expand_more</span>
-          </button>
-          <div class="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">sell</span>
-              Sell Property
-            </a>
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors border-t border-slate-100">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">home</span>
-              Rent Your Property
-            </a>
-          </div>
-        </div>
-
         <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
           href="/brokers.html">Top Brokers</a>
       </div>
@@ -123,6 +105,31 @@
       <h1 class="heading-xl tracking-tight">My Profile</h1>
       <p class="text-slate-500 mt-1 font-medium">Manage your personal information and account settings.</p>
     </div>
+
+    <section id="broker-referral-program" class="hidden w-full max-w-4xl mx-auto mb-8 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="material-symbols-outlined text-cyan-700">share_reviews</span>
+            Broker Referral Program
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Share your referral link with clients and track your referrals.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full md:max-w-[420px] min-w-0">
+          <input type="text" id="referral-link-input" readonly value="Loading..." aria-label="Your broker referral link"
+            class="flex-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-600 focus:outline-none min-w-0 truncate">
+          <button type="button" id="copy-referral-btn"
+            class="bg-slate-900 text-white px-3 py-2 rounded-lg font-bold text-xs hover:bg-slate-800 transition-colors uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 active:scale-95">
+            <span class="material-symbols-outlined text-[16px]">content_copy</span>
+            Copy Link
+          </button>
+        </div>
+      </div>
+      <div id="referrals-stat-container" class="mt-3 border-t border-slate-100 pt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+        <span>Total Invited: <strong id="invited-count" class="text-slate-900">0</strong></span>
+        <span>Active Referrals: <strong id="active-referred-count" class="text-slate-900">0</strong></span>
+      </div>
+    </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 

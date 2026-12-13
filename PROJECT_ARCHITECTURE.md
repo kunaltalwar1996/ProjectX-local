@@ -189,10 +189,6 @@ Broker creates criteria → `saveCustomFilter()` writes JSON criteria to `custom
 
 `profile.html` obtains session and profile, falls back to localStorage cache, and renders buyer/broker-specific views → update handlers write `profiles` → avatar upload stores to `avatars`, resolves public URL and updates profile/cache. Saved listings and notes also have localStorage behavior.
 
-### Sell/valuation
-
-`sell.html` displays a valuation/contact form; source inspection did not show a corresponding backend persistence/API flow. Treat it as a frontend form until verified at runtime.
-
 ### Notifications and reports
 
 Shared `auth.js` inserts reports and status/notification rows; notification helpers load unread counts, update read flags and subscribe to `notifications` changes via Supabase Realtime. UI badges and lists are then refreshed.
@@ -270,7 +266,7 @@ Vercel → static files + signup/shared-filter rewrites
 - The supplied schema is column metadata only; `reports` was referenced in code but absent from the supplied dump.
 - No source-only proof of production hosting configuration, deployed environment variable names/values, or which pages are publicly exposed.
 - Email confirmation, password reset, account deletion semantics, and Auth-to-profile triggers are not established.
-- Runtime status of `demo-data.js` fallback paths, `sell.html` form submission, referral click accounting and `listing_referrals` is unclear.
+- Runtime status of `demo-data.js` fallback paths, referral click accounting and `listing_referrals` is unclear.
 - `setup.html` should be considered a bootstrap utility; whether it is still used, protected, or deployed is UNKNOWN.
 - Dead-code classification: no page/function is labeled definitely unused from static appearance alone. `scripts/generate-estatepro-vs-99acres-ppt.js` is outside app runtime; `open-design/` has no imports and is excluded from deploy (probably non-runtime assets). Individual global helpers in `auth.js` and the screen images may be legacy/unused but require runtime/build confirmation.
 - Project README does not specify exact operating commands/config setup; package scripts show `npm run dev`, `npm run build`, and `npm run preview`, but app behavior with missing credentials is not validated here.

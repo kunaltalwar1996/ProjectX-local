@@ -14,6 +14,14 @@
     rel="stylesheet" />
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/auth.js"></script>
+  <style>
+    @media (max-width: 1023px) {
+      #hamburger-btn { display: flex !important; }
+    }
+    @media (min-width: 1024px) {
+      #hamburger-btn { display: none !important; }
+    }
+  </style>
 </head>
 
 <body class="bg-[#f8f9fa] text-slate-900 font-['Outfit'] antialiased min-h-screen flex flex-col">
@@ -28,24 +36,6 @@
       <div class="hidden lg:flex items-center gap-8">
         <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
           href="/map.html">Search Your Home</a>
-
-        <!-- Services Dropdown -->
-        <div class="relative group">
-          <button class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1 flex items-center gap-1">
-            Services
-            <span class="material-symbols-outlined text-[16px]">expand_more</span>
-          </button>
-          <div class="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">sell</span>
-              Sell Property
-            </a>
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors border-t border-slate-100">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">home</span>
-              Rent Your Property
-            </a>
-          </div>
-        </div>
 
         <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
           href="/brokers.html">Top Brokers</a>
@@ -67,7 +57,7 @@
       <!-- Mobile Menu Toggle -->
       <div class="lg:hidden flex items-center gap-1">
       <button type="button" id="hamburger-btn" class="flex items-center justify-center text-slate-900 hover:text-slate-600 transition-colors" aria-label="Open menu" aria-controls="mobile-menu" aria-expanded="false" style="touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; min-width: 44px; min-height: 44px;">
-        <span class="material-symbols-outlined text-[28px]">menu</span>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
       </div>
     </div>
@@ -166,22 +156,6 @@
           class="bg-slate-900 text-white px-8 py-3 rounded font-bold hover:bg-slate-800 transition-colors w-full md:w-auto flex justify-center items-center gap-2">
           <span class="material-symbols-outlined text-[18px]">search</span> Search
         </button>
-        <button id="home-more-filters" type="button" aria-label="Open all property filters" title="More filters" class="inline-flex min-h-10 self-end items-center gap-2 rounded-full border border-white/40 bg-white/95 px-4 py-2 text-xs font-bold text-slate-800 shadow-lg hover:bg-white md:static md:ml-2 md:border-slate-200 md:shadow-sm">
-          <span class="material-symbols-outlined text-[18px]">tune</span><span>More filters</span>
-        </button>
-      </div>
-
-      <!-- Pill Buttons -->
-      <div class="flex flex-wrap justify-center gap-4 mt-8">
-        <button
-          class="bg-white text-slate-900 px-6 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-slate-50 transition-colors">Sell</button>
-        <button
-          class="bg-white text-slate-900 px-6 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-slate-50 transition-colors">Rent</button>
-        <button
-          class="bg-white text-slate-900 px-6 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-slate-50 transition-colors">Commercial</button>
-        <button
-          class="bg-white text-slate-900 px-6 py-1.5 rounded-full text-xs font-bold shadow-sm hover:bg-slate-50 transition-colors">New
-          Builds</button>
       </div>
 
       <!-- Exclusivity Badge -->
@@ -213,7 +187,7 @@
         </a>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Top Left (Marine Drive) - 2 columns -->
         <div onclick="window.location.href='/property-details.html?id=202'"
           class="md:col-span-2 bg-white border border-slate-200 flex flex-col md:flex-row shadow-[0_2px_10px_-3px_rgba(6,81,237,0.05)] cursor-pointer hover:shadow-lg transition-shadow">
@@ -300,69 +274,6 @@
           </div>
         </div>
 
-        <!-- Bottom Right (Dynamic Analytics Dashboard) - 2 columns -->
-        <div class="md:col-span-2 bg-[#022135] text-white flex flex-col p-10 relative overflow-hidden group">
-          <!-- Animated Background Glow -->
-          <div
-            class="absolute -bottom-20 -right-20 w-64 h-64 bg-cyan-500/20 rounded-full blur-[100px] transition-transform duration-1000 group-hover:scale-150">
-          </div>
-
-          <div class="relative z-10 flex flex-col lg:flex-row gap-10 items-center h-full">
-            <div class="flex-1">
-              <div class="flex items-center gap-2 mb-4">
-                <span class="flex h-2 w-2 relative">
-                  <span
-                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
-                </span>
-                <span class="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-400">Live Market
-                  Insights</span>
-              </div>
-              <h3 class="text-3xl font-black tracking-tight mb-4 leading-tight">Data-Driven <br><span
-                  class="text-cyan-400">Investments.</span></h3>
-              <p class="text-[13px] text-blue-100/60 mb-8 leading-relaxed font-medium max-w-sm">
-                Our proprietary engine analyzes over 70,000+ entries across Mumbai & Delhi to identify high-yield
-                opportunities before they hit the open market.
-              </p>
-              <button onclick="window.location.href='/map.html'"
-                class="bg-cyan-500 hover:bg-cyan-400 text-[#022135] px-6 py-3 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all flex items-center gap-2 w-max shadow-lg shadow-cyan-500/20 active:scale-95">
-                Explore Heatmap <span class="material-symbols-outlined text-[16px]">distance</span>
-              </button>
-            </div>
-
-            <!-- Analytics Cards Grid -->
-            <div class="grid grid-cols-2 gap-4 w-full lg:w-auto shrink-0">
-              <div
-                class="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl hover:bg-white/10 transition-colors">
-                <p class="text-[9px] font-bold text-cyan-400 uppercase tracking-widest mb-1">Mumbai Avg</p>
-                <h4 class="text-xl font-black text-white">₹24,850</h4>
-                <p class="text-[10px] text-white/40 font-medium">per sqft • <span class="text-emerald-400">+4.2%
-                    YoY</span></p>
-              </div>
-              <div
-                class="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl hover:bg-white/10 transition-colors">
-                <p class="text-[9px] font-bold text-cyan-400 uppercase tracking-widest mb-1">Delhi Avg</p>
-                <h4 class="text-xl font-black text-white">₹14,200</h4>
-                <p class="text-[10px] text-white/40 font-medium">per sqft • <span class="text-emerald-400">+3.8%
-                    YoY</span></p>
-              </div>
-              <div
-                class="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl hover:bg-white/10 transition-colors">
-                <p class="text-[9px] font-bold text-cyan-400 uppercase tracking-widest mb-1">Rental Yield</p>
-                <h4 class="text-xl font-black text-white">5.4%</h4>
-                <p class="text-[10px] text-white/40 font-medium">Annualized • <span class="text-cyan-400">High</span>
-                </p>
-              </div>
-              <div
-                class="bg-white/5 backdrop-blur-md border border-white/10 p-5 rounded-2xl hover:bg-white/10 transition-colors">
-                <p class="text-[9px] font-bold text-cyan-400 uppercase tracking-widest mb-1">Absorption</p>
-                <h4 class="text-xl font-black text-white">12.5%</h4>
-                <p class="text-[10px] text-white/40 font-medium">Quarterly • <span class="text-amber-400">Steady</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -403,26 +314,6 @@
       </div>
     </div>
   </section>
-
-  <!-- Footer -->
-  <footer class="bg-white py-10 px-6 mt-auto">
-    <div
-      class="max-w-[1280px] mx-auto flex flex-col md:flex-row justify-between items-center gap-8 border-t border-slate-200 pt-8">
-      <div class="text-lg font-black tracking-tighter text-[#022135]">ProjectX<span class="text-cyan-600">.</span></div>
-      <div class="flex flex-wrap justify-center gap-x-7 gap-y-4 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-        <a href="/properties.html" class="hover:text-slate-900">Properties</a>
-        <a href="/map.html" class="hover:text-slate-900">Map Search</a>
-        <a href="/brokers.html" class="hover:text-slate-900">Find a Broker</a>
-        <a href="/#site-directory" class="hover:text-slate-900">Site Directory</a>
-        <a href="/terms.html" class="hover:text-slate-900">Terms</a>
-        <a href="/privacy.html" class="hover:text-slate-900">Privacy</a>
-        <a href="/login.html" class="hover:text-slate-900">Support</a>
-      </div>
-      <div class="text-[10px] font-medium text-slate-400 text-center md:text-right uppercase tracking-wider">
-        © 2026 ProjectX.<br class="md:hidden"> ALL RIGHTS RESERVED.
-      </div>
-    </div>
-  </footer>
 
   <script>
   function toggleDropdown(id, event) {

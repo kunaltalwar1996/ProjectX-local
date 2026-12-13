@@ -66,7 +66,6 @@ export default defineConfig(({ mode }) => {
         login: 'login.html',
         signup: 'signup.html',
         profile: 'profile.html',
-        sell: 'sell.html',
         terms: 'terms.html',
         privacy: 'privacy.html',
         staffLogin: 'staff-login.html',

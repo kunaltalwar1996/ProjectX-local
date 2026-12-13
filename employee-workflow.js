@@ -11,6 +11,12 @@ const pageHeading = document.querySelector('[data-page-heading]');
 const queue = document.getElementById('listing-queue');
 const feedback = document.getElementById('workflow-feedback');
 const esc = (value = '') => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const formatINR = value => {
+  if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return 'NA';
+  const amount = typeof value === 'string' ? Number(value.trim().replace(/[₹,\s]/g, '')) : Number(value);
+  if (!Number.isFinite(amount)) return 'NA';
+  return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+};
 const FIELD_VERIFICATION_RADIUS_METERS = 200;
 const listingDetails = new Map();
 const employeeListingSearch = document.getElementById('employee1-listing-search');
@@ -121,7 +127,7 @@ function renderSimpleListing(item, userId, rejected = false) {
   const badge = rejected ? 'bg-rose-50 text-rose-700' : item.status === 'Active' ? 'bg-emerald-50 text-emerald-700' : item.status === 'Sold' ? 'bg-slate-100 text-slate-700' : item.status === 'Rented' ? 'bg-violet-50 text-violet-800' : 'bg-amber-50 text-amber-800';
   const rentalAvailability = item.status === 'Rented' && item.available_from
     ? `<p class="mt-2 text-xs font-semibold text-violet-800">Available from ${new Date(`${item.available_from}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : '';
-  return `<article data-created-at="${esc(item.created_at || '')}" data-available-from="${esc(item.available_from || '')}" class="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:items-center sm:p-5"><img src="${esc(item.img || '')}" alt="Listing photo" class="h-24 w-full rounded-xl bg-slate-100 object-cover sm:w-24" onerror="this.style.display='none'"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h4 class="font-bold text-slate-900">${esc(item.title || 'Listing')}</h4><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${badge}">${esc(status)}</span></div><p class="mt-1 text-sm text-slate-600">${esc(item.location || 'Location not provided')} · ₹${Number(item.price || 0).toLocaleString('en-IN')}</p><p class="mt-2 text-xs text-slate-500">${esc(item.intent || '')}${item.created_at ? ` · Submitted ${new Date(item.created_at).toLocaleDateString('en-IN')}` : ''}</p>${rentalAvailability}${rejected && item.rejection_reason ? `<p class="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"><strong>Rejection reason:</strong> ${esc(item.rejection_reason)}</p>` : ''}${item.field_verification_lat != null && item.field_verification_lng != null ? `<a class="mt-2 inline-block text-xs font-semibold text-blue-700 underline" href="https://www.google.com/maps?q=${item.field_verification_lat},${item.field_verification_lng}" target="_blank" rel="noopener">View saved field visit location</a>` : ''}</div><button type="button" data-details="${esc(item.id)}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">View details</button></article>`;
+  return `<article data-created-at="${esc(item.created_at || '')}" data-available-from="${esc(item.available_from || '')}" class="grid gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-[96px_minmax(0,1fr)_auto] sm:items-center sm:p-5"><img src="${esc(item.img || '')}" alt="Listing photo" class="h-24 w-full rounded-xl bg-slate-100 object-cover sm:w-24" onerror="this.style.display='none'"><div class="min-w-0"><div class="flex flex-wrap items-center gap-2"><h4 class="font-bold text-slate-900">${esc(item.title || 'Listing')}</h4><span class="rounded-full px-2.5 py-1 text-xs font-semibold ${badge}">${esc(status)}</span></div><p class="mt-1 text-sm text-slate-600">${esc(item.location || 'Location not provided')} · ${esc(formatINR(item.price))}</p><p class="mt-2 text-xs text-slate-500">${esc(item.intent || '')}${item.created_at ? ` · Submitted ${new Date(item.created_at).toLocaleDateString('en-IN')}` : ''}</p>${rentalAvailability}${rejected && item.rejection_reason ? `<p class="mt-3 rounded-lg bg-rose-50 p-3 text-sm text-rose-800"><strong>Rejection reason:</strong> ${esc(item.rejection_reason)}</p>` : ''}${item.field_verification_lat != null && item.field_verification_lng != null ? `<a class="mt-2 inline-block text-xs font-semibold text-blue-700 underline" href="https://www.google.com/maps?q=${item.field_verification_lat},${item.field_verification_lng}" target="_blank" rel="noopener">View saved field visit location</a>` : ''}</div><button type="button" data-details="${esc(item.id)}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">View details</button></article>`;
 }
 
 function wireListingDetails(host, userId, selector = '[data-details]') {
@@ -160,10 +166,10 @@ async function showListingDetails(item, userId) {
     fieldPhotoUrl = signed?.signedUrl || '';
   }
   const fields = [
-    ['Status', item.status], ['Location', item.location], ['Price', item.price != null ? `â‚¹${Number(item.price).toLocaleString('en-IN')}` : null],
+    ['Status', item.status], ['Location', item.location], ['Price', formatINR(item.price)],
     ['Intent', item.intent], ['Property type', item.type], ['Bedrooms', item.beds], ['Bathrooms', item.baths],
     ['Area', item.sqft != null ? `${item.sqft} sq ft` : null], ['Brokerage', item.brokerage],
-    ['Brokerage type', item.brokerage_type], ['Deposit', item.deposit != null ? `â‚¹${Number(item.deposit).toLocaleString('en-IN')}` : null],
+    ['Brokerage type', String(item.brokerage_type || '').trim().toLowerCase() === 'one_time' ? 'One time' : item.brokerage_type], ['Deposit', formatINR(item.deposit)],
     ['Map coordinates', item.lat != null && item.lng != null ? `${item.lat}, ${item.lng}` : null],
     ['Description', item.description],
     ['Virtual verification', item.virtually_verified ? 'Verified' : 'Pending'], ['Field verification', item.field_verified ? 'Verified' : 'Pending'],
@@ -552,8 +558,8 @@ async function loadQueue(userId) {
   const renderQueueCard = item => `<article class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" data-listing="${item.id}" data-created-at="${esc(item.created_at || '')}" data-available-from="${esc(item.available_from || '')}" data-lat="${item.lat ?? ''}" data-lng="${item.lng ?? ''}">
     <div class="flex flex-col gap-4 sm:flex-row"><img class="h-28 w-full rounded-xl bg-slate-100 object-cover sm:w-36" src="${esc(item.img || '')}" alt="Listing photo" onerror="this.style.display='none'">
     <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h2 class="text-lg font-bold text-slate-900">${esc(item.title)}</h2><span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">${esc(item.status || 'Pending')}</span></div>
-    <p class="mt-1 text-sm text-slate-500">${esc(item.location)} Â· â‚¹${Number(item.price || 0).toLocaleString('en-IN')}</p>
-    <p class="mt-3 text-xs font-semibold text-slate-600">Virtual: ${item.virtually_verified ? 'Verified' : 'Not verified'} Â· Field: ${item.field_verified ? 'Verified' : 'Not verified'}</p>
+    <p class="mt-1 text-sm text-slate-500">${esc(item.location)} · ${esc(formatINR(item.price))}</p>
+    <p class="mt-3 text-xs font-semibold text-slate-600">Virtual: ${item.virtually_verified ? 'Verified' : 'Not verified'} · Field: ${item.field_verified ? 'Verified' : 'Not verified'}</p>
     ${kind === 'Employee 2' && item.field_verified && item.field_verification_lat != null ? `<p class="mt-2 text-xs font-semibold text-emerald-700">Field visit is within ${FIELD_VERIFICATION_RADIUS_METERS} m of listing location.</p>` : ''}
     ${item.field_verification_photo_url ? `<a class="mt-2 inline-block text-sm font-bold text-blue-700 underline" target="_blank" rel="noopener" href="${esc(item.field_verification_photo_url)}">View field photo</a>` : ''}
     ${item.field_verification_lat != null ? `<a class="ml-3 text-sm font-bold text-blue-700 underline" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${item.field_verification_lat},${item.field_verification_lng}">View captured location</a>` : ''}

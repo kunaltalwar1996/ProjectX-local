@@ -3,6 +3,7 @@ import { getWishlistIds, setWishlistListing } from './lib/wishlist.js';
 import { listingAgeBadgeMarkup } from './lib/listing-card-presentation.js';
 import { attachMapRadiusSelection, distanceInMeters } from './lib/map-radius-selection.js';
 import { initBrokerListingDeals, initEmployee1DealReview } from './lib/listing-deals.js';
+import { ensureSharedFooter } from './lib/shared-footer.js';
 
 const wishlistPending = new Set();
 
@@ -227,6 +228,7 @@ function normalizedCurrentRole() {
 }
 
 function shouldUseGuestBuyerMegaMenu() {
+    if (currentPage === 'index.html') return true;
     const role = normalizedCurrentRole();
     if (role === 'Buyer') return buyerPages.includes(currentPage);
     if (role === 'Guest') return guestPages.includes(currentPage);
@@ -298,7 +300,7 @@ function ensureHamburgerTrigger() {
 
     if (!btn) {
         btn = document.createElement('button');
-        btn.innerHTML = '<span class="material-symbols-outlined text-[28px]">menu</span>';
+        btn.innerHTML = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
         row.appendChild(btn);
     }
 
@@ -353,11 +355,8 @@ function ensureMegaMenuDrawer() {
             </button>
         </div>
         <div class="flex flex-col gap-6">
-            <a class="text-sm font-bold text-slate-700 hover:text-slate-900 uppercase tracking-widest" href="${toAppUrl('properties.html?intent=Buy')}">Sell</a>
-            <a class="text-sm font-bold text-slate-700 hover:text-slate-900 uppercase tracking-widest" href="${toAppUrl('properties.html?intent=Rent')}">Rent</a>
             <a class="text-sm font-bold text-slate-700 hover:text-slate-900 uppercase tracking-widest" href="${toAppUrl('map.html')}">Map View</a>
             <a class="text-sm font-bold text-slate-700 hover:text-slate-900 uppercase tracking-widest" href="${toAppUrl('brokers.html')}">Top Brokers</a>
-            <a class="text-sm font-bold text-slate-700 hover:text-slate-900 uppercase tracking-widest" href="${toAppUrl('sell.html')}">Sell</a>
         </div>
         <div class="mt-auto pt-8 border-t border-slate-100 flex flex-col gap-4" id="mobile-trailing-actions">
         </div>
@@ -738,7 +737,7 @@ function renderDirectoryAccount(role, signedIn) {
     }
 
     const dashboards = {
-        'Broker': [['broker-dashboard.html', 'Broker dashboard'], ['sell.html', 'Manage properties']],
+        'Broker': [['broker-dashboard.html', 'Broker dashboard']],
         'Admin': [['admin-panel.html', 'Admin dashboard'], ['admin-listings.html', 'Manage listings']],
         'Employee 1': [['employee-1.html', 'Employee 1 dashboard']],
         'Employee 2': [['employee-2.html', 'Employee 2 dashboard']]
@@ -756,7 +755,7 @@ const roleAllowedPages = {
     'Admin':    ['admin-panel.html', 'admin-listings.html', 'admin-listing-detail.html', 'broker-dashboard.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
     'Employee 1': ['employee-1.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
     'Employee 2': ['employee-2.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
-    'Broker':   ['broker-dashboard.html', 'sell.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
+    'Broker':   ['broker-dashboard.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
     'Buyer':    buyerPages,
     'Guest':    guestPages
 };
@@ -901,6 +900,7 @@ document.addEventListener('click', (event) => {
 // ─── DOM-ready handlers ───────────────────────────────────────────────────────
 
 function initAppPage() {
+    ensureSharedFooter();
     // Re-evaluate currentPage, userRole and isLoginPage context dynamically
     const currentPath = window.location.pathname;
     currentPage = currentPath.split('/').pop() || 'index.html';
@@ -1594,22 +1594,25 @@ function initAppPage() {
 
     // ── Logout handled via account circle click ──
 
-    // ── Broker Dashboard: populate name + wire listings manager ──
-    if (userRole === 'Broker' && currentPage === 'broker-dashboard.html') {
-        loadAndApplyBrokerProfileDisplay().then(() => {
-            const brokerName = localStorage.getItem('userName');
-            if (brokerName) {
-                const greeting = document.querySelector('main header p');
-                if (greeting) greeting.textContent = `Welcome back, ${brokerName}. Here is your portfolio performance.`;
-            }
-        });
+    if (currentPage === 'profile.html' && userRole === 'Broker' && !new URLSearchParams(window.location.search).has('id')) {
+        const referralProgram = document.getElementById('broker-referral-program');
+        if (referralProgram) {
+            supabase.auth.getSession().then(async ({ data: { session } }) => {
+                if (!session) return;
 
-        // Setup Broker Referral Program
-        supabase.auth.getSession().then(async ({ data: { session } }) => {
-            if (session) {
-                const userId = session.user.id;
-                const referralUrl = `${window.location.origin}/login.html?ref=${userId}&role=broker`;
-                
+                const { data: accountProfile, error: profileError } = await supabase
+                    .from('profiles')
+                    .select('role')
+                    .eq('id', session.user.id)
+                    .maybeSingle();
+                if (profileError) {
+                    console.error('Unable to verify broker role for referral program:', profileError);
+                    return;
+                }
+                if (accountProfile?.role !== 'Broker') return;
+
+                referralProgram.classList.remove('hidden');
+                const referralUrl = `${window.location.origin}/login.html?ref=${session.user.id}&role=broker`;
                 const linkInput = document.getElementById('referral-link-input');
                 if (linkInput) linkInput.value = referralUrl;
 
@@ -1624,19 +1627,27 @@ function initAppPage() {
                     };
                 }
 
-                // Load referral stats
-                const loadReferralStats = async () => {
-                    const { data: stats, error } = await supabase.rpc('get_own_referral_stats');
-                    const row = firstRpcRow(stats);
+                const { data: stats, error } = await supabase.rpc('get_own_referral_stats');
+                const row = firstRpcRow(stats);
+                if (error) {
+                    console.error('Unable to load broker referral stats:', error);
+                } else if (row) {
+                    const invitedEl = document.getElementById('invited-count');
+                    const activeEl = document.getElementById('active-referred-count');
+                    if (invitedEl) invitedEl.textContent = row.invited_count ?? 0;
+                    if (activeEl) activeEl.textContent = row.active_count ?? 0;
+                }
+            });
+        }
+    }
 
-                    if (!error && row) {
-                        const invitedEl = document.getElementById('invited-count');
-                        const activeEl = document.getElementById('active-referred-count');
-                        if (invitedEl) invitedEl.textContent = row.invited_count ?? 0;
-                        if (activeEl) activeEl.textContent = row.active_count ?? 0;
-                    }
-                };
-                await loadReferralStats();
+    // ── Broker Dashboard: populate name + wire listings manager ──
+    if (userRole === 'Broker' && currentPage === 'broker-dashboard.html') {
+        loadAndApplyBrokerProfileDisplay().then(() => {
+            const brokerName = localStorage.getItem('userName');
+            if (brokerName) {
+                const greeting = document.querySelector('main header p');
+                if (greeting) greeting.textContent = `Welcome back, ${brokerName}. Here is your portfolio performance.`;
             }
         });
 
@@ -2107,20 +2118,12 @@ async function renderListings() {
         listings = listings.filter(l => l.broker_id === user.id);
     }
     
-    // Dynamically update listings overview stats
-    const viewsEl = document.getElementById('stat-total-views');
-    if (viewsEl) {
-        const totalViews = listings.reduce((sum, l) => sum + (l.views || 0), 0);
-        viewsEl.textContent = totalViews.toLocaleString();
-    }
-    
     const listingsCountEl = document.getElementById('stat-total-listings');
     if (listingsCountEl) {
         listingsCountEl.textContent = listings.length.toLocaleString();
     }
     
     // Update KPI trend badges
-    updateTrendBadge(listings, 'stat-views-trend', 'created_at', 'views');
     updateTrendBadge(listings, 'stat-listings-trend', 'created_at');
     
     // Render widget (max 3)
@@ -2151,26 +2154,26 @@ function generateListingsHTML(listings, showViews) {
 
         return `
         <tr class="border-b border-surface-variant hover:bg-surface-container transition-colors group" data-id="${l.id}" data-title="${escHtml(l.title || '')}" data-location="${escHtml(l.location || '')}" data-status="${escHtml(l.status || '')}" data-intent="${escHtml(l.intent || '')}" data-created-at="${escHtml(l.created_at || '')}">
-          <td class="p-4">
-            <div class="flex items-center gap-3">
-              <img src="${l.img || 'https://6ac22fbfae1f22aea6d0b3de.imgix.net/A-clean,-modern-living-room-inside-a-typical-Gurgaon-Sector-builder-floor-461740.png'}" alt="Property" class="w-12 h-12 rounded object-cover shadow-sm border border-outline-variant">
-              <div>
-                <p class="font-medium text-primary">${escHtml(l.title)}</p>
-                <p class="text-on-surface-variant text-xs">${escHtml(l.location)}</p>
+          <td data-label="Property" class="p-4">
+            <div class="listing-property-summary">
+              <img src="${l.img || 'https://6ac22fbfae1f22aea6d0b3de.imgix.net/A-clean,-modern-living-room-inside-a-typical-Gurgaon-Sector-builder-floor-461740.png'}" alt="Property" class="listing-property-image w-12 h-12 rounded object-cover shadow-sm border border-outline-variant">
+              <div class="listing-property-copy">
+                <p class="listing-property-title font-medium text-primary" title="${escHtml(l.title || '')}">${escHtml(l.title)}</p>
+                <p class="listing-property-location text-on-surface-variant text-xs" title="${escHtml(l.location || '')}">${escHtml(l.location)}</p>
               </div>
             </div>
           </td>
-          <td class="p-4">
+          <td data-label="Status" class="p-4">
             <span class="${badgeClass} px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider">${l.status}</span>
             ${l.status === 'Rejected' && l.rejection_reason ? `<p class="mt-2 max-w-xs whitespace-normal text-left text-xs font-medium text-rose-700"><strong>Reason:</strong> ${escHtml(l.rejection_reason)}</p>` : ''}
           </td>
-          <td class="p-4 font-medium">${formatListingPrice(l.price, l.intent)}</td>
-          ${showViews ? `<td class="p-4">${(l.views || 0).toLocaleString()}</td>` : ''}
-          <td class="p-4">
+          <td data-label="Price" class="p-4 font-medium">${formatListingPrice(l.price, l.intent)}</td>
+          ${showViews ? `<td data-label="Views" class="p-4">${(l.views || 0).toLocaleString()}</td>` : ''}
+          <td data-label="Listed" class="p-4">
             <div class="text-sm font-medium text-slate-900">${listingAge(l.created_at).date}</div>
             <div class="text-[10px] text-slate-500 font-bold uppercase tracking-wide">${listingAge(l.created_at).label}</div>
           </td>
-          <td class="p-4 text-right">
+          <td data-label="Actions" class="p-4 text-right">
             <div class="flex justify-end gap-2">
               <button onclick="shareListing(${l.id})" class="p-1.5 text-on-surface-variant hover:text-primary rounded hover:bg-surface-container" title="Share">
                 <span class="material-symbols-outlined text-[20px]">share</span>
@@ -4214,8 +4217,6 @@ function initBuyerPageInteractions() {
         initBuyerMapPage();
     } else if (currentPage === 'property-details.html') {
         initBuyerDetailsPage();
-    } else if (currentPage === 'sell.html') {
-        initSellPage();
     }
 }
 
@@ -4258,11 +4259,10 @@ async function initBuyerHomePage() {
     // ── [Search Bar Navigation] ──
     const searchInput = document.getElementById('location-search');
     const searchBtn = document.getElementById('search-btn');
-    const moreFiltersBtn = document.getElementById('home-more-filters');
     const resultsContainer = document.getElementById('search-results');
     let debounceTimer;
 
-    const navigateHomeSearch = openFilters => {
+    const navigateHomeSearch = () => {
         if (!searchInput) return;
         const val = searchInput.value.trim();
         const selectedTypes = Array.from(document.querySelectorAll('#property-dropdown input[name="type"]:checked'))
@@ -4272,13 +4272,12 @@ async function initBuyerHomePage() {
         if (selectedTypes.length) params.set('type', selectedTypes.join(','));
         const maxPrice = Number(document.getElementById('home-price-range')?.value || 50);
         if (maxPrice < 50) params.set('priceMax', String(maxPrice));
-        if (openFilters) params.set('openFilters', '1');
         const query = params.toString();
         navigateTo(`search.html${query ? `?${query}` : ''}`);
     };
 
     if (searchBtn && searchInput) {
-        searchBtn.onclick = () => navigateHomeSearch(false);
+        searchBtn.onclick = () => navigateHomeSearch();
         searchInput.onkeypress = (e) => { if (e.key === 'Enter') searchBtn.click(); };
 
         if (resultsContainer) {
@@ -4315,8 +4314,6 @@ async function initBuyerHomePage() {
     }
 
     // ── [Featured Cards from Supabase] ──
-    moreFiltersBtn?.addEventListener('click', () => navigateHomeSearch(true));
-
     const featuredGrid = document.querySelector('section.py-20 .grid');
     if (featuredGrid) {
         let listings = (await getListings()).filter(isBuyerVisibleListing);
@@ -4410,15 +4407,6 @@ async function initBuyerHomePage() {
                   </div>
                 </div>
                 `).join('')}
-                <!-- Dynamic Insight (keep as static design for aesthetics) -->
-                <div class="md:col-span-2 bg-slate-900 text-white p-10 relative overflow-hidden group min-h-[240px] flex items-center">
-                  <div class="relative z-10">
-                    <h3 class="text-3xl font-black mb-4">Data-Driven <span class="text-cyan-400">Insights.</span></h3>
-                    <p class="text-sm text-slate-400 mb-8 max-w-md">Our proprietary engine analyzes market trends across Mumbai & Delhi to identify high-yield opportunities.</p>
-                    <button onclick="window.location.href='map.html'" class="bg-cyan-500 text-slate-900 px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-cyan-400 transition-colors">Explore Heatmap</button>
-                  </div>
-                  <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-cyan-500/10 rounded-full blur-[80px]"></div>
-                </div>
             `;
             if (window.refreshWishlistUI) window.refreshWishlistUI();
         }
@@ -4900,7 +4888,7 @@ async function initBuyerSearchPage() {
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | ProjectX',
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors | Dhundo',
         maxZoom: 19
     }).addTo(map);
 
@@ -5118,8 +5106,8 @@ async function initBuyerSearchPage() {
             const icon = L.divIcon({
                 className: 'search-pin-container',
                 html: `<div id="search-pin-${l.id}" class="${pinClass}">${formatPinPrice(l.priceNum, l.intent)}</div>`,
-                iconSize: [0, 0],
-                iconAnchor: [0, 0]
+                iconSize: [120, 44],
+                iconAnchor: [60, 44]
             });
 
             const marker = L.marker([l.lat, l.lng], { icon }).addTo(map);
@@ -5383,6 +5371,7 @@ async function initBuyerSearchPage() {
         document.body.classList.remove('overflow-hidden');
     };
     const openSearchFilters = () => {
+        if (filterPanel) filterPanel.hidden = false;
         filterPanel?.classList.add('is-open');
         filterBackdrop?.classList.add('is-open');
         filterPanel?.setAttribute('aria-hidden', 'false');
@@ -5643,12 +5632,6 @@ async function initBuyerSearchPage() {
     }
 
     renderMapAndListings();
-    if (urlParams.get('openFilters') === '1') {
-        requestAnimationFrame(openSearchFilters);
-        const cleanUrl = new URL(window.location.href);
-        cleanUrl.searchParams.delete('openFilters');
-        window.history.replaceState({}, '', cleanUrl);
-    }
 }
 
 async function initBuyerMapPage() {
@@ -5676,6 +5659,10 @@ async function initBuyerMapPage() {
         zoom: initialZoom,
         zoomControl: false
     });
+    const mapContainer = map.getContainer();
+    const mapSizeObserver = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    mapSizeObserver.observe(mapContainer);
+    requestAnimationFrame(() => requestAnimationFrame(() => map.invalidateSize({ pan: false })));
     
     if (qParam) {
         setTimeout(() => {
@@ -5686,7 +5673,7 @@ async function initBuyerMapPage() {
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors | ProjectX',
+        attribution: '&copy; OpenStreetMap contributors | Dhundo',
         maxZoom: 19
     }).addTo(map);
 
@@ -5819,8 +5806,8 @@ async function initBuyerMapPage() {
                 ">${formatMapPrice(p.price, p.intent)}</span>
               </div>
             `,
-            iconSize: [0, 0],
-            iconAnchor: [0, 0]
+            iconSize: [120, 44],
+            iconAnchor: [60, 22]
         });
 
         const marker = L.marker([p.lat, p.lng], { icon }).addTo(map);
@@ -6167,8 +6154,8 @@ async function initBuyerMapPage() {
                                 ">${formatMapPrice(l.price, l.intent)}</span>
                               </div>
                             `,
-                            iconSize: [0, 0],
-                            iconAnchor: [0, 0]
+                            iconSize: [120, 44],
+                            iconAnchor: [60, 22]
                         });
                         
                         const marker = L.marker([lat, lng], { icon }).addTo(map);
@@ -7201,32 +7188,6 @@ async function initBuyerChatsPage() {
         .subscribe();
 }
 
-function initSellPage() {
-    const form = document.getElementById('valuation-form');
-    if (!form) return;
-
-    form.onsubmit = (e) => {
-        e.preventDefault();
-        const name = document.getElementById('val-name')?.value?.trim();
-        const email = document.getElementById('val-email')?.value?.trim();
-        const address = document.getElementById('val-address')?.value?.trim();
-        const phone = document.getElementById('val-phone')?.value?.trim();
-
-        if (!name || !email || !address) {
-            showToast('Please fill in all required fields.');
-            return;
-        }
-
-        if (window.hasProfanity && (window.hasProfanity(name) || window.hasProfanity(address) || window.hasProfanity(phone))) {
-            showToast('WARNING: Swearing is strictly prohibited! Please remove all offensive language to proceed.', 'profanity');
-            return;
-        }
-
-        showToast('Valuation request submitted. Our team will contact you within 24 hours.');
-        form.reset();
-    };
-}
-
 function initAdminPanelInteractions() {
     document.querySelectorAll('button').forEach((button) => {
         const text = button.textContent.trim();
@@ -7950,7 +7911,7 @@ document.addEventListener('click', (e) => {
     if (href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
     if (href.startsWith('#')) return;
     if (link.getAttribute('target') === '_blank') return;
-    if (link.hasAttribute('data-no-ajax')) return;
+    if (link.hasAttribute('download') || link.hasAttribute('data-no-ajax') || href.startsWith('blob:')) return;
 
     // Verify it is an internal page
     const targetUrl = new URL(href, window.location.href);

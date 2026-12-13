@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>ProjectX - Search Your Home</title>
+  <title>Dhundo - Search Your Home</title>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com" rel="preconnect"/>
   <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
@@ -163,44 +163,29 @@
     @media(max-width:1023px) {
       #map-filters-open-desktop { display:none; }
       #map-filters-open-mobile { display:inline-flex; }
-      .map-filter-drawer { inset:0 auto 0 0; width:min(88vw,360px); max-height:none; border-radius:0; transform:translateX(-102%); opacity:1; visibility:visible; }
-      .map-filter-drawer.is-open { transform:translateX(0); }
+      .map-filter-drawer { inset:0 auto 0 0; width:min(88vw,360px); max-height:none; border-radius:0; transform:translateX(-102%); }
+      .map-filter-drawer.is-open { transform:translateX(0); opacity:1; visibility:visible; }
       .map-filter-header { justify-content:flex-start; min-height:62px; padding:14px 24px; }
       .map-filter-close { right:12px; }
       .map-filter-content { padding:24px; }
       .map-filter-actions { padding-bottom:max(20px,env(safe-area-inset-bottom)); }
     }
   </style>
-  <script type="module" crossorigin src="/assets/map-YVr43QLw.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/auth-BhIK_joT.js">
-  <link rel="modulepreload" crossorigin href="/assets/demo-data-gp8COJt3.js">
-  <link rel="stylesheet" crossorigin href="/assets/style-BALc7HzF.css">
+  <script type="module" crossorigin src="/assets/map-DTRJEwQd.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/shared-footer-jOHl70YR.js">
+  <link rel="modulepreload" crossorigin href="/assets/auth-xCm3grUR.js">
+  <link rel="modulepreload" crossorigin href="/assets/demo-data-BjkHfyy5.js">
+  <link rel="stylesheet" crossorigin href="/assets/shared-footer-BCKHuv5A.css">
 </head>
 <body class="map-page bg-white text-slate-900 font-['Outfit'] antialiased h-screen overflow-hidden flex flex-col">
   <!-- Top Navigation -->
   <nav class="w-full z-50 bg-white border-b border-slate-200 shadow-sm h-16 shrink-0 flex items-center">
     <div class="max-w-[1280px] mx-auto px-6 w-full flex items-center justify-between gap-8">
       <div class="flex items-center gap-2">
-        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">ProjectX</a>
+        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">Dhundo</a>
       </div>
       <div class="hidden md:flex items-center gap-8">
         <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1" href="/map.html">Search Your Home</a>
-        <div class="relative group">
-          <button class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1 flex items-center gap-1">
-            Services
-            <span class="material-symbols-outlined text-[16px]">expand_more</span>
-          </button>
-          <div class="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">sell</span>
-              Sell Property
-            </a>
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors border-t border-slate-100">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">home</span>
-              Rent Your Property
-            </a>
-          </div>
-        </div>
       </div>
       <div class="flex items-center gap-4">
         <button class="text-slate-500 hover:text-slate-900 transition-colors">
@@ -265,13 +250,13 @@
             <div class="flex items-center gap-2"><p class="text-slate-400 text-[10px] font-black uppercase tracking-widest" id="map-listings-count">Loading...</p><button type="button" id="map-filters-open-mobile" class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-extrabold text-slate-800 shadow-sm"><span class="material-symbols-outlined text-[18px]">tune</span>Filters<span id="map-active-filter-count" class="hidden rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] text-white">0</span></button></div>
           </div>
           <!-- Intent toggle -->
-          <div id="map-intent-legacy" class="flex gap-2">
+          <div id="map-intent-legacy" class="flex gap-2" hidden>
             <button data-intent="all" class="intent-btn flex-1 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest bg-slate-900 text-white transition-all">All</button>
             <button data-intent="Buy" class="intent-btn flex-1 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">Sell</button>
             <button data-intent="Rent" class="intent-btn flex-1 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">Rent</button>
           </div>
           <!-- Type chips -->
-          <div id="map-type-legacy" class="flex gap-1.5 flex-wrap">
+          <div id="map-type-legacy" class="flex gap-1.5 flex-wrap" hidden>
             <button data-type="all" class="type-btn px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-900 text-white transition-all">All</button>
             <button data-type="Apartment/ High Rise" class="type-btn px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">Apartment/ High Rise</button>
             <button data-type="Builder Floor/ Low Rise" class="type-btn px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">Builder Floor/ Low Rise</button>
@@ -279,7 +264,7 @@
             <button data-type="Office/Commercial" class="type-btn px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all">Office/Commercial</button>
           </div>
           <!-- Price range -->
-          <div class="price-filter space-y-1.5">
+          <div class="price-filter space-y-1.5" hidden>
             <div class="flex justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400"><span>Price range (₹ Cr)</span><span id="price-range-label" class="text-slate-900">₹0 – ₹50 Cr</span></div>
             <div class="price-range-control" id="price-range-control">
               <div class="price-range-track"></div><div class="price-range-fill" id="price-range-fill"></div>
@@ -299,7 +284,7 @@
   </main>
 
 <div id="map-filter-backdrop" class="map-filter-backdrop" aria-hidden="true"></div>
-<aside id="map-filter-drawer" class="map-filter-drawer" role="dialog" aria-modal="true" aria-labelledby="map-filter-title" aria-hidden="true">
+<aside id="map-filter-drawer" class="map-filter-drawer" role="dialog" aria-modal="true" aria-labelledby="map-filter-title" aria-hidden="true" hidden>
   <div class="map-filter-header"><h2 id="map-filter-title" class="text-lg font-bold text-slate-900">Filters</h2><button id="map-filter-close" type="button" class="map-filter-close" aria-label="Close filters"><span class="material-symbols-outlined">close</span></button></div>
   <div class="map-filter-content space-y-7">
     <section class="space-y-3"><h3 class="text-xs font-bold text-slate-900">Sort by</h3><select id="map-sort" class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none"><option value="newest">Newest</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></section>
@@ -321,12 +306,5 @@
   <div class="map-filter-actions"><button id="map-filter-clear" type="button" class="px-3 py-3 text-sm font-bold text-slate-500 hover:text-slate-900">Clear filters</button><button id="map-filter-apply" type="button" class="min-h-12 rounded-xl bg-slate-900 px-7 py-3 text-sm font-bold text-white shadow-sm hover:bg-slate-800">Apply filters</button></div>
 </aside>
 
-<footer class="border-t border-slate-200 bg-white px-4 py-6 sm:px-6">
-  <div class="mx-auto flex max-w-[1280px] flex-col gap-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-    <a href="/index.html" class="font-black tracking-tight text-slate-900">ProjectX</a>
-    <nav aria-label="Footer" class="flex flex-wrap gap-x-5 gap-y-2 font-semibold text-slate-500"><a href="/properties.html" class="hover:text-slate-900">Properties</a><a href="/brokers.html" class="hover:text-slate-900">Find a broker</a><a href="/#site-directory" class="hover:text-slate-900">Site directory</a><a href="/terms.html" class="hover:text-slate-900">Terms</a><a href="/privacy.html" class="hover:text-slate-900">Privacy</a><a href="/login.html" class="hover:text-slate-900">Support</a></nav>
-    <span class="text-xs text-slate-400">© 2026 ProjectX India</span>
-  </div>
-</footer>
 </body>
 </html>

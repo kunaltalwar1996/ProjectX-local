@@ -88,9 +88,141 @@
       min-height: 220px;
     }
   }
+  @media (max-width: 1279px) {
+    .broker-listing-table {
+      display: block;
+      width: 100%;
+    }
+    .broker-listing-table thead {
+      display: none;
+    }
+    #listings-tbody-widget,
+    #listings-tbody-full {
+      display: block;
+    }
+    #listings-tbody-widget tr[data-id],
+    #listings-tbody-full tr[data-id] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    #listings-tbody-widget tr:not([data-id]),
+    #listings-tbody-full tr:not([data-id]) {
+      display: block;
+    }
+    #listings-tbody-widget td,
+    #listings-tbody-full td {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 0;
+      padding: 4px 8px !important;
+      white-space: normal;
+    }
+    #listings-tbody-widget td::before,
+    #listings-tbody-full td::before {
+      content: attr(data-label);
+      color: #64748b;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    #listings-tbody-widget td:first-child,
+    #listings-tbody-full td:first-child {
+      grid-column: 1 / -1;
+      padding: 0 !important;
+    }
+    #listings-tbody-widget td:first-child::before,
+    #listings-tbody-full td:first-child::before {
+      display: none;
+    }
+    #listings-tbody-widget td:first-child .listing-property-summary,
+    #listings-tbody-full td:first-child .listing-property-summary {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+      min-width: 0;
+    }
+    #listings-tbody-widget td:first-child .listing-property-image,
+    #listings-tbody-full td:first-child .listing-property-image {
+      width: 100%;
+      height: 140px;
+      border-radius: 8px;
+    }
+    #listings-tbody-widget td:first-child .listing-property-copy,
+    #listings-tbody-full td:first-child .listing-property-copy {
+      width: 100%;
+      min-width: 0;
+    }
+    #listings-tbody-widget .listing-property-title,
+    #listings-tbody-full .listing-property-title {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+    }
+    #listings-tbody-widget .listing-property-location,
+    #listings-tbody-full .listing-property-location {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    #listings-tbody-widget td:last-child,
+    #listings-tbody-full td:last-child {
+      grid-column: 1 / -1;
+    }
+    #listings-tbody-widget td:last-child > div,
+    #listings-tbody-full td:last-child > div {
+      width: 100%;
+      justify-content: flex-end;
+    }
+    #listings-tbody-widget tr:not([data-id]) td,
+    #listings-tbody-full tr:not([data-id]) td {
+      display: block;
+      width: 100%;
+      text-align: center;
+    }
+    #listings-tbody-widget tr:not([data-id]) td::before,
+    #listings-tbody-full tr:not([data-id]) td::before {
+      content: none;
+    }
+  }
+  @media (min-width: 1280px) {
+    .listing-property-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .listing-property-image {
+      flex: 0 0 48px;
+    }
+    .listing-property-copy {
+      min-width: 0;
+    }
+    .listing-property-title,
+    .listing-property-location {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .listing-property-title {
+      max-width: 24ch;
+    }
+    .listing-property-location {
+      max-width: 28ch;
+    }
+  }
 </style>
-  <script type="module" crossorigin src="/assets/auth-BhIK_joT.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/style-BALc7HzF.css">
+  <script type="module" crossorigin src="/assets/shared-footer-jOHl70YR.js"></script>
+  <script type="module" crossorigin src="/assets/auth-xCm3grUR.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/shared-footer-BCKHuv5A.css">
 </head>
 <body class="estate-admin-theme bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex flex-col md:flex-row">
 <!-- Mobile Sidebar Backdrop -->
@@ -247,26 +379,7 @@
         </header>
 
         <!-- KPI Bento Grid -->
-        <section class="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-stack-lg">
-            <!-- KPI Card 1 -->
-            <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
-                <div class="flex justify-between items-start mb-stack-md">
-                    <div>
-                        <p class="font-label-caps text-label-caps text-on-surface-variant mb-1">TOTAL VIEWS</p>
-                        <h3 id="stat-total-views" class="font-h3 text-h3 text-primary">124,592</h3>
-                    </div>
-                    <div class="p-2 bg-surface-container rounded-DEFAULT text-primary-container">
-                        <span class="material-symbols-outlined">visibility</span>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span id="stat-views-trend" class="flex items-center text-secondary font-body-sm text-body-sm bg-secondary-container px-2 py-0.5 rounded-full">
-                        <span class="material-symbols-outlined text-[14px] mr-1">trending_up</span>
-                        0.0%
-                    </span>
-                    <span class="font-body-sm text-body-sm text-on-surface-variant">vs last month</span>
-                </div>
-            </div>
+        <section class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-stack-lg">
             <!-- KPI Card 2 -->
             <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
                 <div class="flex justify-between items-start mb-stack-md">
@@ -304,29 +417,6 @@
                     </span>
                     <span class="font-body-sm text-body-sm text-on-surface-variant">vs last month</span>
                 </div>
-        </section>
-
-        <!-- Referral Link Widget -->
-        <section class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm hover:shadow-md transition-shadow mb-stack-lg">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div>
-                    <h3 class="text-lg font-bold text-primary flex items-center gap-2">
-                        <span class="material-symbols-outlined text-secondary">share_reviews</span>
-                        Broker Referral Program
-                    </h3>
-                    <p class="text-xs text-on-surface-variant mt-1">Share your unique referral link with clients to invite them to ProjectX and track your referrals.</p>
-                </div>
-                <div class="flex items-center gap-2 w-full md:w-auto min-w-0">
-                    <input type="text" id="referral-link-input" readonly value="Loading..." class="flex-1 md:w-80 bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-xs font-mono text-on-surface-variant focus:outline-none min-w-0 truncate">
-                    <button id="copy-referral-btn" class="bg-slate-900 text-white px-4 py-2 rounded-lg font-bold text-xs hover:bg-slate-800 transition-colors uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 active:scale-95">
-                        <span class="material-symbols-outlined text-[16px]">content_copy</span>
-                        Copy Link
-                    </button>
-                </div>
-            </div>
-            <div class="mt-6 border-t border-slate-100 pt-4 flex flex-wrap gap-x-8 gap-y-2 text-xs font-semibold text-on-surface-variant" id="referrals-stat-container">
-                <span>Total Invited: <strong id="invited-count" class="text-primary">0</strong></span>
-                <span>Active Referrals: <strong id="active-referred-count" class="text-primary">0</strong></span>
             </div>
         </section>
 
@@ -339,7 +429,7 @@
                     <button id="view-all-listings-btn" class="text-primary font-body-sm text-body-sm hover:underline">View All</button>
                 </div>
                 <div class="overflow-x-auto flex-1" style="-webkit-overflow-scrolling: touch;">
-                    <table class="w-full text-left border-collapse min-w-[560px]">
+                    <table class="broker-listing-table w-full text-left border-collapse">
                         <thead>
                             <tr class="bg-surface-container-low border-b border-outline-variant">
                                 <th class="p-3 font-label-caps text-label-caps text-on-surface-variant">PROPERTY</th>
@@ -403,7 +493,7 @@
         </details>
         <section class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col mb-8">
             <div class="overflow-x-auto flex-1">
-                <table class="w-full text-left border-collapse min-w-[700px]">
+                <table class="broker-listing-table w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-surface-container-low border-b border-outline-variant">
                             <th class="p-4 font-label-caps text-label-caps text-on-surface-variant">PROPERTY</th>
