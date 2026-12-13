@@ -11,12 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
 
 
-  <script type="module" crossorigin src="/assets/adminPanel-BIr6x82I.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/shared-footer-jOHl70YR.js">
-  <link rel="modulepreload" crossorigin href="/assets/auth-xCm3grUR.js">
+  <script type="module" crossorigin src="/assets/adminPanel-CNIq54wU.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/shared-footer-U34UkGt-.js">
+  <link rel="modulepreload" crossorigin href="/assets/auth-CNwUWJcy.js">
   <link rel="modulepreload" crossorigin href="/assets/admin-sidebar-nav-Cfi9dD8e.js">
-  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-mUBg9ivZ.js">
-  <link rel="stylesheet" crossorigin href="/assets/shared-footer-BCKHuv5A.css">
+  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-BQHIBOZ4.js">
+  <link rel="stylesheet" crossorigin href="/assets/shared-footer-YfjGLX15.css">
 </head>
 <body class="estate-admin-theme bg-background text-on-background font-body-md antialiased flex flex-col md:flex-row min-h-screen">
 <!-- Mobile Sidebar Backdrop -->
@@ -94,7 +94,7 @@
 <p class="font-body-lg text-body-lg text-on-surface-variant mt-unit">Manage users, oversee broker verification, and monitor platform integrity.</p>
 </div>
 <div class="flex items-center gap-stack-sm">
-<button id="admin-export-btn" type="button" class="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low transition-colors flex items-center gap-2">
+<button id="admin-export-btn" type="button" disabled class="bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-sm text-body-sm text-on-surface hover:bg-surface-container-low transition-colors disabled:cursor-not-allowed disabled:opacity-50 flex items-center gap-2">
 <span class="material-symbols-outlined text-[18px]">download</span>
                         Export Log
                     </button>
@@ -333,7 +333,29 @@ Loading platform user profiles...
     </div>
   </div>
 </div>
-
+
+<div id="admin-export-modal" class="fixed inset-0 z-[120] hidden items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm" aria-hidden="true">
+  <section role="dialog" aria-modal="true" aria-labelledby="admin-export-title" aria-describedby="admin-export-message" class="relative w-full max-w-md rounded-2xl border border-outline-variant bg-surface-container-lowest px-7 pb-7 pt-14 shadow-2xl">
+    <button id="admin-export-modal-close" type="button" aria-label="Close export" class="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-low hover:text-on-background">
+      <span class="material-symbols-outlined text-xl">close</span>
+    </button>
+    <div class="text-center">
+      <div id="admin-export-icon" class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-fixed text-primary">
+        <span class="material-symbols-outlined text-3xl">description</span>
+      </div>
+      <h2 id="admin-export-title" class="mt-4 text-xl font-bold text-on-background">Preparing your sheet</h2>
+      <p id="admin-export-message" aria-live="polite" class="mt-2 text-sm leading-6 text-on-surface-variant">Getting the admin dashboard data ready.</p>
+      <div id="admin-export-progress" class="mt-6 overflow-hidden rounded-full bg-surface-container-high" role="progressbar" aria-label="Preparing Excel report" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="admin-export-progress-bar" class="h-2.5 w-0 rounded-full bg-primary transition-all duration-300 ease-out"></div>
+      </div>
+      <a id="admin-export-download" class="mt-6 hidden flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-on-primary shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 active:translate-y-0">
+        <span class="material-symbols-outlined text-xl">download</span>
+        Download Excel
+      </a>
+      <p id="admin-export-error" class="mt-4 hidden text-sm font-medium text-error"></p>
+    </div>
+  </section>
+</div>
 <!-- Remarks Modal -->
 <div id="admin-remarks-modal" class="hidden fixed inset-0 z-[100] items-center justify-center bg-black/50 backdrop-blur-sm">
   <div class="bg-surface-container-lowest rounded-xl shadow-2xl w-full max-w-md mx-4 overflow-hidden border border-outline-variant animate-fade-in">

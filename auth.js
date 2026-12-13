@@ -155,6 +155,20 @@ function normalizePropertyType(type) {
     return aliases[normalized] || type;
 }
 
+const LISTING_LOCATION_STATE_NAMES = new Set(['haryana', 'maharashtra', 'delhi', 'uttar pradesh', 'rajasthan']);
+
+function getListingCity(location) {
+    const value = String(location || '').trim();
+    const normalized = value.toLowerCase();
+    if (normalized.includes('nashik')) return 'Nashik';
+    if (normalized.includes('pune')) return 'Pune';
+    if (normalized.includes('mumbai')) return 'Mumbai';
+    if (normalized.includes('new delhi') || normalized.includes('delhi')) return 'Delhi';
+    if (/\bgurgaon\b|\bgurugram\b|sector\s+\d|sohna road|golf course|dlf phase|palam vihar|udyog vihar|manesar/i.test(value)) return 'Gurgaon';
+    const parts = value.split(',').map(part => part.trim()).filter(Boolean);
+    return parts.reverse().find(part => !LISTING_LOCATION_STATE_NAMES.has(part.toLowerCase())) || value || 'Nearby';
+}
+
 function formatListingPrice(price, intent, { html = false } = {}) {
     const amount = parseFloat(price);
     if (Number.isNaN(amount)) return '—';
@@ -4313,101 +4327,247 @@ async function initBuyerHomePage() {
         }
     }
 
-    // ── [Featured Cards from Supabase] ──
-    const featuredGrid = document.querySelector('section.py-20 .grid');
-    if (featuredGrid) {
-        let listings = (await getListings()).filter(isBuyerVisibleListing);
-        const top3 = listings.slice(0, 3);
+    // ── [Homepage listing carousels from Supabase] ──
+    const homePropertyRails = document.getElementById('home-property-rails');
+    if (homePropertyRails) {
+        const listings = (await getListings()).filter(isBuyerVisibleListing);
+        const cityByListingId = new Map(listings.map(listing => [String(listing.id), getListingCity(listing.location)]));
+        const listingsByCity = new Map();
+        listings.forEach(listing => {
+            const city = cityByListingId.get(String(listing.id));
+            if (!listingsByCity.has(city)) listingsByCity.set(city, []);
+            listingsByCity.get(city).push(listing);
+        });
+        const categoryTitles = {
+            'Apartment/ High Rise': 'Apartments & high-rises',
+            'Builder Floor/ Low Rise': 'Builder floors',
+            'Bungalow/ Villa': 'Bungalows & villas',
+            'Office/Commercial': 'Commercial spaces'
+        };
+        const citySections = [...listingsByCity.entries()]
+            .filter(([, cityListings]) => cityListings.length >= 6)
+            .sort((a, b) => b[1].length - a[1].length)
+            .slice(0, 3)
+            .map(([city, cityListings]) => ({
+                title: `Popular homes in ${city}`,
+                description: `Explore homes and apartments in ${city}.`,
+                city,
+                listings: cityListings
+            }));
+        const intentSections = [
+            { intent: 'Rent', title: 'Homes for rent' },
+            { intent: 'Buy', title: 'Homes for sale' }
+        ].map(section => ({
+            ...section,
+            description: `Explore verified properties available for ${section.intent === 'Rent' ? 'rent' : 'sale'}.`,
+            listings: listings.filter(listing => listing.intent === section.intent)
+        })).filter(section => section.listings.length >= 6);
+        const typeSections = PROPERTY_TYPE_OPTIONS.map(type => ({
+            title: categoryTitles[type] || type,
+            description: 'Explore verified listings in this category.',
+            type,
+            listings: listings.filter(listing => normalizePropertyType(listing.type) === type)
+        })).filter(section => section.listings.length >= 6);
+        const sections = [...citySections, ...intentSections, ...typeSections].slice(0, 5);
 
-        if (top3.length) {
+        const uniqueListings = [...new Map(
+            sections.flatMap(section => section.listings).map(listing => [String(listing.id), listing])
+        ).values()];
+        const imageByListing = new Map();
+        if (uniqueListings.length) {
             try {
                 const { data: mediaRows, error } = await supabase
                     .from('listing_media')
                     .select('listing_id, url, thumbnail_url, media_type, is_cover, sort_order')
-                    .in('listing_id', top3.map(listing => listing.id))
+                    .in('listing_id', uniqueListings.map(listing => listing.id))
                     .order('sort_order', { ascending: true });
                 if (error) throw error;
 
-                const imageByListing = new Map();
                 (mediaRows || []).filter(media => media.media_type?.toLowerCase() !== 'video').forEach(media => {
                     const current = imageByListing.get(media.listing_id);
                     if (!current || media.is_cover) {
                         imageByListing.set(media.listing_id, media.thumbnail_url || media.url);
                     }
                 });
-                const toPropertyImageUrl = source => {
-                    if (source && typeof source === 'object') source = source.url || source.src || source.path;
-                    if (typeof source !== 'string' || !source.trim()) return null;
-                    source = source.trim();
-                    if (/^(https?:|data:|blob:|\/)/i.test(source)) return source;
-                    return supabase.storage.from('properties').getPublicUrl(source).data.publicUrl;
-                };
-                listings = listings.map(listing => ({
-                    ...listing,
-                    img: [listing.img, listing.thumbnail_url, listing.image_url, listing.cover_image,
-                        listing.image, listing.photo_url,
-                        ...(Array.isArray(listing.images) ? listing.images : []),
-                        ...(Array.isArray(listing.photos) ? listing.photos : []),
-                        imageByListing.get(listing.id)]
-                        .map(toPropertyImageUrl).find(Boolean) || null
-                }));
             } catch (error) {
                 console.warn('Could not load homepage listing images:', error);
             }
         }
-        const featuredListings = listings.slice(0, 3);
-        
-        if (featuredListings.length > 0) {
-            featuredGrid.innerHTML = `
-                <!-- Main Featured (2 cols) -->
-                <div onclick="window.location.href='property-details.html?id=${featuredListings[0].id}'"
-                     data-listing-card data-listing-id="${featuredListings[0].id}" class="md:col-span-2 bg-white border border-slate-200 flex flex-col md:flex-row shadow-sm cursor-pointer hover:shadow-lg transition-all">
-                  <div class="w-full md:w-1/2 h-64 md:h-auto relative overflow-hidden">
-                    <img src="${escHtml(featuredListings[0].img || MEDIA_PLACEHOLDER)}" onerror="this.onerror=null;this.src='${MEDIA_PLACEHOLDER}'" alt="${escHtml(featuredListings[0].title || 'Property listing')}" class="w-full h-full object-cover">
-                    ${listingAgeBadgeMarkup(featuredListings[0].created_at)}
-                    <button type="button" data-wishlist-button data-listing-id="${featuredListings[0].id}" aria-pressed="false" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/95 text-slate-400 shadow-md flex items-center justify-center hover:text-rose-500 transition-colors"><span class="material-symbols-outlined text-[20px]">favorite</span></button>
-                  </div>
-                  <div class="w-full md:w-1/2 p-8 flex flex-col justify-center">
-                    <div class="mb-2">${listingAvailabilityMarkup(featuredListings[0])}</div>
-                    <h3 class="text-2xl font-black text-slate-900 mb-2">${formatListingPrice(featuredListings[0].price, featuredListings[0].intent, { html: true })}</h3>
-                    <p class="text-sm font-semibold text-slate-500 mb-2">${escHtml(normalizePropertyType(featuredListings[0].type || 'Property'))}</p>
-                    <p class="text-sm font-bold text-slate-500 mb-6">${escHtml(featuredListings[0].title)}, ${escHtml(featuredListings[0].location)}</p>
-                    <div class="flex items-center gap-6 pt-6 border-t border-slate-100">
-                      <div class="flex items-center gap-2 text-slate-400"><span class="material-symbols-outlined text-[18px]">bed</span><span class="text-xs font-black text-slate-900">${formatBhk(featuredListings[0].beds)}</span></div>
-                      <div class="flex items-center gap-2 text-slate-400"><span class="material-symbols-outlined text-[18px]">bathtub</span><span class="text-xs font-black text-slate-900">${featuredListings[0].baths}</span></div>
-                      <div class="flex items-center gap-2 text-slate-400"><span class="material-symbols-outlined text-[18px]">square_foot</span><span class="text-xs font-black text-slate-900">${(featuredListings[0].sqft || 0).toLocaleString()}</span></div>
+
+        const toPropertyImageUrl = source => {
+            if (source && typeof source === 'object') source = source.url || source.src || source.path;
+            if (typeof source !== 'string' || !source.trim()) return null;
+            source = source.trim();
+            if (/^(https?:|data:|blob:|\/)/i.test(source)) return source;
+            return supabase.storage.from('properties').getPublicUrl(source).data.publicUrl;
+        };
+
+        const imageListings = new Map(uniqueListings.map(listing => [
+            String(listing.id),
+            {
+                ...listing,
+                img: [listing.img, listing.thumbnail_url, listing.image_url, listing.cover_image,
+                    listing.image, listing.photo_url,
+                    ...(Array.isArray(listing.images) ? listing.images : []),
+                    ...(Array.isArray(listing.photos) ? listing.photos : []),
+                    imageByListing.get(listing.id)]
+                    .map(toPropertyImageUrl).find(Boolean) || null
+            }
+        ]));
+
+        if (sections.length === 0) {
+            homePropertyRails.innerHTML = '<p class="rounded-2xl border border-slate-200 bg-white px-5 py-8 text-center text-sm font-medium text-slate-500">No active properties are available right now.</p>';
+            homePropertyRails.setAttribute('aria-busy', 'false');
+        } else {
+            homePropertyRails.innerHTML = sections.map((section, sectionIndex) => {
+                const railId = `home-property-rail-${sectionIndex}`;
+                const allLink = section.city
+                    ? `/properties.html?city=${encodeURIComponent(section.city)}`
+                    : section.intent
+                        ? `/properties.html?intent=${encodeURIComponent(section.intent)}`
+                        : `/properties.html?type=${encodeURIComponent(section.type)}`;
+                const cards = section.listings.map((sourceListing, cardIndex) => {
+                    const listing = imageListings.get(String(sourceListing.id)) || sourceListing;
+                    const listingId = escHtml(listing.id);
+                    const cityName = cityByListingId.get(String(listing.id)) || listing.location || 'Location unavailable';
+                    const city = escHtml(cityName);
+                    const propertyType = normalizePropertyType(listing.type || 'Property');
+                    const title = escHtml(listing.title || `${propertyType} in ${cityName}`);
+                    const listingUrl = `/property-details.html?id=${encodeURIComponent(String(listing.id))}`;
+                    const intentLabel = listing.intent === 'Rent' ? 'Rent' : 'Sale';
+
+                    return `
+                      <article data-home-listing data-href="${escHtml(listingUrl)}" data-listing-card data-listing-id="${listingId}"
+                        role="link" tabindex="0" aria-label="View listing: ${title}"
+                        style="animation-delay:${Math.min(cardIndex * 35, 210)}ms"
+                        class="home-listing-card group min-w-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-slate-900">
+                        <div class="relative aspect-square overflow-hidden rounded-[18px] bg-slate-100">
+                          <img loading="lazy" src="${escHtml(listing.img || MEDIA_PLACEHOLDER)}"
+                            onerror="this.onerror=null;this.src='${MEDIA_PLACEHOLDER}'"
+                            alt="${title}" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]">
+                          ${listingAgeBadgeMarkup(listing.created_at)}
+                          <button type="button" data-wishlist-button data-listing-id="${listingId}" aria-pressed="false"
+                            aria-label="Add to wishlist" class="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-slate-400 shadow-md transition-colors hover:text-rose-500">
+                            <span class="material-symbols-outlined text-[20px]">favorite</span>
+                          </button>
+                        </div>
+                        <div class="pt-2">
+                          <h3 title="${title}" class="truncate text-sm font-semibold text-slate-900">${title}</h3>
+                          <div class="mt-1 flex items-center justify-between gap-2">
+                            <span title="${city}" class="truncate text-xs text-slate-500">${city}</span>
+                            <span class="shrink-0 text-xs font-semibold text-slate-900">${formatListingPrice(listing.price, listing.intent, { html: true })}</span>
+                          </div>
+                          <p class="mt-1 truncate text-[11px] text-slate-500">${escHtml(propertyType)} · For ${intentLabel}</p>
+                          <div class="mt-1 min-h-5">${listingAvailabilityMarkup(listing)}</div>
+                          <div class="mt-1 flex items-center gap-2 text-[10px] font-medium text-slate-500">
+                            <span>${formatBhk(listing.beds)}</span><span aria-hidden="true">·</span>
+                            <span>${listing.baths ?? '—'} bath${Number(listing.baths) === 1 ? '' : 's'}</span><span aria-hidden="true">·</span>
+                            <span>${(Number(listing.sqft) || 0).toLocaleString()} sqft</span>
+                          </div>
+                        </div>
+                      </article>`;
+                }).join('');
+
+                return `
+                  <section data-home-category aria-labelledby="${railId}-title">
+                    <div class="mb-4 flex items-center justify-between gap-4">
+                      <div class="min-w-0">
+                        <h2 id="${railId}-title" class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">${escHtml(section.title)}</h2>
+                        <p class="mt-1 text-xs text-slate-500 sm:text-sm">${escHtml(section.description)}</p>
+                      </div>
+                      <div class="flex shrink-0 items-center gap-2">
+                        <a href="${allLink}" class="hidden items-center gap-1 text-[10px] font-bold uppercase tracking-widest text-slate-500 transition-colors hover:text-slate-900 sm:inline-flex">
+                          View all <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                        </a>
+                        <button type="button" data-home-rail-control="-1" data-home-rail-id="${railId}" aria-label="Scroll ${escHtml(section.title)} left"
+                          class="home-listing-arrow flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed">
+                          <span class="material-symbols-outlined text-lg">chevron_left</span>
+                        </button>
+                        <button type="button" data-home-rail-control="1" data-home-rail-id="${railId}" aria-label="Scroll ${escHtml(section.title)} right"
+                          class="home-listing-arrow flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed">
+                          <span class="material-symbols-outlined text-lg">chevron_right</span>
+                        </button>
+                      </div>
                     </div>
-                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                      <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[14px]">schedule</span> Listed ${listingAge(featuredListings[0].created_at).date}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                ${featuredListings.slice(1).map(l => `
-                <div onclick="window.location.href='property-details.html?id=${l.id}'"
-                     data-listing-card data-listing-id="${l.id}" class="bg-white border border-slate-200 flex flex-col shadow-sm cursor-pointer hover:shadow-lg transition-all">
-                  <div class="h-48 relative overflow-hidden">
-                    <img src="${escHtml(l.img || MEDIA_PLACEHOLDER)}" onerror="this.onerror=null;this.src='${MEDIA_PLACEHOLDER}'" alt="${escHtml(l.title || 'Property listing')}" class="w-full h-full object-cover">
-                    ${listingAgeBadgeMarkup(l.created_at)}
-                    <button type="button" data-wishlist-button data-listing-id="${l.id}" aria-pressed="false" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/95 text-slate-400 shadow-md flex items-center justify-center hover:text-rose-500 transition-colors"><span class="material-symbols-outlined text-[20px]">favorite</span></button>
-                  </div>
-                  <div class="p-6 flex-1 flex flex-col">
-                    <div class="mb-2">${listingAvailabilityMarkup(l)}</div>
-                    <h3 class="text-lg font-black text-slate-900 mb-1">${formatListingPrice(l.price, l.intent, { html: true })}</h3>
-                    <p class="text-xs font-semibold text-slate-500 mb-1">${escHtml(normalizePropertyType(l.type || 'Property'))}</p>
-                    <p class="text-xs font-bold text-slate-500 mb-4 truncate">${escHtml(l.title)}</p>
-                    <div class="flex items-center gap-4 mt-auto pt-4 border-t border-slate-50">
-                      <div class="flex items-center gap-1.5 text-slate-400"><span class="material-symbols-outlined text-[14px]">bed</span><span class="text-[10px] font-black text-slate-900">${formatBhk(l.beds)}</span></div>
-                      <div class="flex items-center gap-1.5 text-slate-400"><span class="material-symbols-outlined text-[14px]">square_foot</span><span class="text-[10px] font-black text-slate-900">${(l.sqft || 0).toLocaleString()}</span></div>
-                    </div>
-                    <div class="mt-3 pt-2 border-t border-slate-50 flex items-center justify-between text-[10px]">
-                      <span class="font-bold text-slate-400 uppercase tracking-widest">${listingAge(l.created_at).date}</span>
-                    </div>
-                  </div>
-                </div>
-                `).join('')}
-            `;
+                    <div id="${railId}" class="home-listing-rail" role="region" aria-label="${escHtml(section.title)} listings" tabindex="0">${cards}</div>
+                  </section>`;
+            }).join('');
+            homePropertyRails.setAttribute('aria-busy', 'false');
+
+            homePropertyRails.querySelectorAll('[data-home-listing]').forEach(card => {
+                const openListing = () => {
+                    window.location.href = card.dataset.href;
+                };
+                card.addEventListener('click', event => {
+                    if (event.target.closest('button, a')) return;
+                    openListing();
+                });
+                card.addEventListener('keydown', event => {
+                    if (event.target !== card || (event.key !== 'Enter' && event.key !== ' ')) return;
+                    event.preventDefault();
+                    openListing();
+                });
+            });
+
+            const updateRailControls = rail => {
+                const maxScroll = rail.scrollWidth - rail.clientWidth;
+                const section = rail.closest('[data-home-category]');
+                section.querySelectorAll('[data-home-rail-control]').forEach(button => {
+                    const direction = Number(button.dataset.homeRailControl);
+                    button.disabled = direction < 0
+                        ? rail.scrollLeft <= 1
+                        : maxScroll <= 1 || rail.scrollLeft >= maxScroll - 1;
+                });
+            };
+            homePropertyRails.querySelectorAll('.home-listing-rail').forEach(rail => {
+                rail.addEventListener('scroll', () => updateRailControls(rail), { passive: true });
+                updateRailControls(rail);
+            });
+            const railAnimations = new WeakMap();
+            homePropertyRails.querySelectorAll('[data-home-rail-control]').forEach(button => {
+                const rail = document.getElementById(button.dataset.homeRailId);
+                button.addEventListener('click', () => {
+                    if (!rail) return;
+                    const direction = Number(button.dataset.homeRailControl);
+                    const distance = Math.max(rail.clientWidth * 0.8, 300);
+                    const start = rail.scrollLeft;
+                    const target = Math.max(0, Math.min(
+                        rail.scrollWidth - rail.clientWidth,
+                        start + direction * distance
+                    ));
+                    if (target === start) return;
+
+                    const activeAnimation = railAnimations.get(rail);
+                    if (activeAnimation) cancelAnimationFrame(activeAnimation.frame);
+                    const originalScrollBehavior = activeAnimation
+                        ? activeAnimation.originalScrollBehavior
+                        : rail.style.scrollBehavior;
+                    rail.style.scrollBehavior = 'auto';
+
+                    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        rail.scrollLeft = target;
+                        rail.style.scrollBehavior = originalScrollBehavior;
+                        railAnimations.delete(rail);
+                        return;
+                    }
+
+                    const startedAt = performance.now();
+                    const animation = { frame: 0, originalScrollBehavior };
+                    const animateScroll = () => {
+                        const progress = Math.max(0, Math.min((performance.now() - startedAt) / 320, 1));
+                        const easedProgress = 1 - Math.pow(1 - progress, 3);
+                        rail.scrollLeft = start + (target - start) * easedProgress;
+                        if (progress < 1) {
+                            animation.frame = requestAnimationFrame(animateScroll);
+                        } else {
+                            rail.style.scrollBehavior = originalScrollBehavior;
+                            railAnimations.delete(rail);
+                        }
+                    };
+                    animation.frame = requestAnimationFrame(animateScroll);
+                    railAnimations.set(rail, animation);
+                });
+            });
             if (window.refreshWishlistUI) window.refreshWishlistUI();
         }
     }
@@ -4420,10 +4580,14 @@ async function initBuyerListingsPage() {
     // ── [Fetch & Render from Supabase] ──
     const urlParams = new URLSearchParams(window.location.search);
     const brokerId = urlParams.get('brokerId');
-    let activeIntent = (urlParams.get('intent') || 'Rent').toLowerCase() === 'buy' ? 'Buy' : 'Rent';
     const intent = urlParams.get('intent');
+    const cityFilter = urlParams.get('city');
+    let activeIntent = intent?.toLowerCase() === 'all' || (cityFilter && !intent)
+        ? 'all'
+        : (intent || 'Rent').toLowerCase() === 'buy' ? 'Buy' : 'Rent';
 
     let listings = (await getListings()).filter(isBuyerVisibleListing);
+    if (cityFilter) listings = listings.filter(listing => getListingCity(listing.location) === cityFilter);
 
     if (brokerId) {
         listings = listings.filter(l => l.broker_id === brokerId);
@@ -4566,7 +4730,7 @@ async function initBuyerListingsPage() {
             const baths = parseFloat(card.dataset.baths);
             const price = parseFloat(card.dataset.price);
 
-            const matchesIntent = String(card.dataset.intent || '').toLowerCase() === activeIntent.toLowerCase();
+            const matchesIntent = activeIntent === 'all' || String(card.dataset.intent || '').toLowerCase() === activeIntent.toLowerCase();
             const matchesSearch = !query || title.includes(query) || location.includes(query);
             const matchesType = selectedTypes.length === 0 || selectedTypes.includes(type);
             const matchesBeds = beds >= parseFloat(activeBeds);
