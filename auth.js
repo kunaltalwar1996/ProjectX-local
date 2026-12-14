@@ -5810,7 +5810,7 @@ async function initBuyerMapPage() {
     const lngParam = urlParams.get('lng');
     const qParam = urlParams.get('q');
     
-    let initialCenter = [19.0760, 72.8777]; // Mumbai Center
+    let initialCenter = [28.4359133, 77.0584045]; // Sector 46, Gurugram
     let initialZoom = 13;
 
     if (latParam && lngParam) {
