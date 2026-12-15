@@ -8,9 +8,10 @@
 -- Storage boundary:
 --   * This migration creates the private bucket and denies direct browser
 --     access to its objects.
---   * Edge Functions / trusted workers, not SQL RPCs, must generate signed
+--   * Trusted server endpoints / workers, not SQL RPCs, must generate signed
 --     upload/download URLs and physically delete objects.
---   * Browser clients must never receive a service-role key or raw object key.
+--   * Browser clients must never receive a service-role key or an object key
+--     without a short-lived signed upload token.
 
 BEGIN;
 
@@ -608,12 +609,12 @@ CREATE POLICY top_brokers_authenticated_active_listing_media_only
   ));
 
 -- ---------------------------------------------------------------------------
--- 5. SQL RPCs. Edge Functions remain responsible for signed URL operations.
+-- 5. SQL RPCs. Trusted server endpoints remain responsible for signed URLs.
 -- ---------------------------------------------------------------------------
--- Service-role helper for the Edge upload endpoint. It creates the only
+-- Service-role helper for the trusted upload endpoint. It creates the only
 -- browser-usable upload context and generates the opaque object key itself.
--- The Edge Function must validate its caller's JWT before using this helper,
--- then return only session_id and a signed upload URL to the browser.
+-- The endpoint must validate its caller's JWT before using this helper,
+-- then return the session id, object path and signed upload token to the browser.
 CREATE OR REPLACE FUNCTION public.create_broker_identity_upload_session(
   p_broker_id uuid,
   p_document_type text,
@@ -824,7 +825,8 @@ AS $$
   WHERE public.is_broker_identity_owner(auth.uid());
 $$;
 
-CREATE OR REPLACE FUNCTION public.get_identity_review_queue()
+DROP FUNCTION IF EXISTS public.get_identity_review_queue();
+CREATE FUNCTION public.get_identity_review_queue()
 RETURNS TABLE (
   submission_id uuid,
   broker_id uuid,
@@ -1245,7 +1247,7 @@ GRANT EXECUTE ON FUNCTION public.get_public_broker_property_types() TO anon, aut
 GRANT EXECUTE ON FUNCTION public.get_public_broker_profile(uuid) TO anon, authenticated;
 
 -- ---------------------------------------------------------------------------
--- 7. Private identity-document bucket. Edge Functions own URL generation.
+-- 7. Private identity-document bucket. Trusted server endpoints own URL generation.
 -- ---------------------------------------------------------------------------
 INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 VALUES (
@@ -1283,18 +1285,18 @@ CREATE POLICY broker_identity_documents_no_direct_authenticated_access
 NOTIFY pgrst, 'reload schema';
 
 -- ---------------------------------------------------------------------------
--- Edge/worker contract (not implemented by this SQL migration):
+-- Trusted server/worker contract:
 --
--- prepare_broker_identity_upload (Edge): verify user JWT is a Broker; create
--- an upload session/object key via trusted DB access; generate a one-time
--- signed upload URL; return session id and URL but never the raw object key.
+-- api/broker-identity/prepare-upload: verify user JWT is a Broker; create an
+-- upload session/object key via trusted DB access; generate a one-time signed
+-- upload URL; return session id, path and token only to that broker.
 --
--- request_identity_document_access (Edge): verify Admin or Employee 2 from
--- the user JWT/profile, audit request/issuance, then generate a <=5 minute
+-- api/broker-identity/document-access: verify Admin or the assigned Employee 2
+-- from the user JWT/profile, audit request/issuance, then generate a <=5 minute
 -- signed URL for a still-authorized submission. URL issuance is not proof of
 -- document viewing.
 --
--- process_identity_cleanup_jobs (scheduled Edge/worker): claim jobs through
+-- process_identity_cleanup_jobs (scheduled worker): claim jobs through
 -- the service-role helper, remove the named object from the private bucket,
 -- then call complete_broker_verification_cleanup_job. It must never change an
 -- approved verification state when deletion retries fail.

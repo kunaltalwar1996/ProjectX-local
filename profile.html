@@ -61,7 +61,20 @@
     .stat-card:hover {
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
+    html.identity-review-route #profile-page-header,
+    html.identity-review-route #broker-referral-program,
+    html.identity-review-route #profile-layout {
+      display: none !important;
+    }
+    html.identity-review-route #identity-review-page {
+      display: block !important;
+    }
   </style>
+  <script>
+    if (new URLSearchParams(window.location.search).has('reviewSubmission')) {
+      document.documentElement.classList.add('identity-review-route');
+    }
+  </script>
 </head>
 
 <body class="estate-admin-theme bg-background text-on-background font-['Outfit'] antialiased min-h-screen flex flex-col">
@@ -97,7 +110,7 @@
   <main class="flex-1 max-w-container-max mx-auto w-full px-6 md:px-10 pt-28 pb-16">
 
     <!-- Page Header -->
-    <div class="mb-10">
+    <div id="profile-page-header" class="mb-10">
       <a id="back-link" href="/index.html" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-900 transition-colors text-sm font-medium mb-6 group">
         <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
         Back to Home
@@ -131,7 +144,56 @@
       </div>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <section id="identity-review-page" class="hidden mx-auto w-full max-w-4xl space-y-5">
+      <a id="identity-review-back-link" href="/employee-2.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-900">
+        <span class="material-symbols-outlined text-lg">arrow_back</span>
+        Back to review queue
+      </a>
+      <div>
+        <h1 id="identity-review-page-title" class="text-2xl font-black text-slate-900">Broker Identity Review</h1>
+        <p class="mt-1 text-sm text-slate-500">Review the submitted document before approving or declining verification.</p>
+      </div>
+      <section id="review-access-notice" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950 shadow-sm" role="alert" aria-live="assertive">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-2xl text-amber-700">lock</span>
+          <div>
+            <h2 class="text-lg font-bold">Verification review unavailable</h2>
+            <p id="review-access-notice-text" class="mt-1 text-sm text-amber-900">We could not verify access to this review. No document has been displayed.</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="broker-identity-review-card" class="rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
+        <div class="mb-4">
+          <h2 id="identity-review-document-title" class="text-lg font-bold text-slate-900">Verification Document</h2>
+          <p id="identity-review-status" class="mt-1 text-sm text-slate-500">Checking access and loading document…</p>
+        </div>
+        <div id="identity-review-loading" class="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-600" role="status" aria-live="polite">
+          <span class="material-symbols-outlined animate-spin text-3xl text-indigo-600">progress_activity</span>
+          <span>Loading secure document preview…</span>
+        </div>
+        <div id="identity-review-preview" class="hidden space-y-3">
+          <p id="identity-review-load-error" class="hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+            The preview could not be loaded. Open the document in a new tab to review it.
+          </p>
+          <iframe id="identity-review-frame" title="Broker identity verification document" class="hidden h-[70vh] min-h-96 w-full rounded-xl border border-slate-200 bg-slate-50"></iframe>
+          <a id="identity-review-open-link" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-outlined text-base">open_in_new</span>
+            Open document in a new tab
+          </a>
+          <div id="identity-review-actions" class="flex flex-wrap gap-3 border-t border-slate-200 pt-4">
+            <button id="identity-review-approve" type="button" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+              Approve &amp; Verify
+            </button>
+            <button id="identity-review-reject" type="button" class="rounded-lg border border-rose-300 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60">
+              Decline
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="profile-layout" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
       <!-- Left: Avatar & Stats -->
       <div class="lg:col-span-1 space-y-6">
@@ -149,10 +211,13 @@
           <input type="file" id="avatar-file-input" class="hidden" accept="image/*" />
           <h2 id="profile-display-name" class="text-xl font-black text-slate-900 mb-1">â€”</h2>
           <p id="profile-display-email" class="text-sm text-slate-400 font-medium mb-4">â€”</p>
-          <span id="profile-display-role" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-widest rounded-full px-3 py-1.5">
-            <span class="material-symbols-outlined text-[14px]">verified_user</span>
-            Buyer
-          </span>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span id="profile-display-role" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-widest rounded-full px-3 py-1.5">
+              <span class="material-symbols-outlined text-[14px]">verified_user</span>
+              Buyer
+            </span>
+            <span id="broker-verification-badge" class="hidden items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"></span>
+          </div>
         </div>
 
         <section id="profile-rating-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" aria-label="Profile ratings">
@@ -388,11 +453,9 @@
           <form id="identity-upload-form" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label class="profile-label" for="identity-doc-type">Document Type</label>
-                <select id="identity-doc-type" class="profile-input">
-                  <option value="Aadhaar">Aadhaar Card</option>
-                  <option value="Passport">Passport</option>
-                </select>
+                <label class="profile-label">Document Type</label>
+                <input id="identity-doc-type" type="hidden" value="Aadhaar" />
+                <p class="profile-input">Aadhaar Card</p>
               </div>
               <div>
                 <label class="profile-label" for="identity-file-input">Document File</label>
@@ -413,14 +476,13 @@
             </div>
 
             <div class="pt-2">
-              <button id="btn-submit-identity" type="submit" class="btn-primary py-3 px-6 text-sm gap-2">
+              <button id="btn-submit-identity" type="submit" class="btn-primary py-3 px-6 text-sm gap-2 hidden">
                 <span class="material-symbols-outlined text-[18px]">verified_user</span>
                 <span id="btn-submit-identity-text">Submit for Verification</span>
               </button>
             </div>
           </form>
         </div>
-
 
         <!-- Broker Actions Placeholder -->
         <div id="broker-actions-container" class="space-y-6"></div>
@@ -431,12 +493,16 @@
 
   <script type="module">
     import { supabase } from './lib/supabase.js';
+    import { getPublicBrokerVerificationStatus } from './lib/broker-service.js';
     import { getWishlistListings, setWishlistListing } from './lib/wishlist.js';
     import { listingAgeBadgeMarkup } from './lib/listing-card-presentation.js';
     import {
       getOwnVerificationStatus,
       submitBrokerIdentityDocument,
-      validateIdentityFile
+      validateIdentityFile,
+      requestIdentityDocumentAccess,
+      approveBrokerIdentitySubmission,
+      rejectBrokerIdentitySubmission
     } from './lib/broker-identity-service.js';
 
     const STORAGE_KEY = 'buyerProfile';
@@ -514,18 +580,28 @@
 
         const isOwnProfile = !targetUserId || targetUserId === session.user.id;
         const queryUserId = isOwnProfile ? session.user.id : targetUserId;
+        const reviewParams = new URLSearchParams(window.location.search);
+        const reviewSubmissionId = reviewParams.get('reviewSubmission');
+        if (reviewParams.has('reviewSubmission') && !reviewSubmissionId) {
+          throw new Error('This verification review link is invalid.');
+        }
+        let reviewDocumentUrl = null;
+
+        if (reviewSubmissionId) {
+          if (isOwnProfile) throw new Error('This verification review link is invalid.');
+          reviewDocumentUrl = await requestIdentityDocumentAccess(reviewSubmissionId, queryUserId);
+        }
 
         let viewerRole = localStorage.getItem('role') || 'Guest';
         const { data: viewerProfile } = await supabase
           .from('profiles')
-          .select('role')
+          .select('role, employee_type')
           .eq('id', session.user.id)
           .single();
         if (viewerProfile && viewerProfile.role) {
           viewerRole = viewerProfile.role;
         }
 
-        const isStaffViewer = viewerRole === 'Admin' || viewerRole === 'Employee';
         const ownProfileFields = 'id, full_name, role, phone, city, bio, preferences, avatar_url, updated_at';
         const staffProfileFields = 'id, full_name, role, phone, city, bio, avatar_url, updated_at';
 
@@ -541,7 +617,7 @@
             return loadLocalProfile();
           }
           profile = data;
-        } else if (isStaffViewer) {
+        } else if (viewerRole === 'Admin') {
           const { data, error } = await supabase
             .from('profiles')
             .select(staffProfileFields)
@@ -660,8 +736,14 @@
           prefs: profile.preferences || {},
           professionalDetails: professionalDetails,
           role: profile.role || 'Buyer',
+          isVerified: profile.role === 'Broker'
+            ? await getPublicBrokerVerificationStatus(queryUserId)
+            : null,
           isOwnProfile: isOwnProfile,
-          viewerRole: viewerRole
+          viewerRole: viewerRole,
+          viewerEmployeeType: viewerProfile?.employee_type || null,
+          reviewDocumentUrl: reviewDocumentUrl,
+          reviewSubmissionId: reviewSubmissionId
         };
 
         const { data: summaries, error: ratingError } = await supabase.rpc('get_profile_rating_summary', { p_profile_id: queryUserId });
@@ -915,6 +997,19 @@
         else if (profile.role === 'Admin') badgeIcon = 'admin_panel_settings';
         roleBadgeText.innerHTML = `<span class="material-symbols-outlined text-[14px]">${badgeIcon}</span>${profile.role || 'Buyer'}`;
       }
+      const brokerVerificationBadge = document.getElementById('broker-verification-badge');
+      if (brokerVerificationBadge) {
+        if (profile.role === 'Broker' && typeof profile.isVerified === 'boolean') {
+          brokerVerificationBadge.className = profile.isVerified
+            ? 'inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700'
+            : 'inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-600';
+          brokerVerificationBadge.innerHTML = profile.isVerified
+            ? '<span class="material-symbols-outlined text-[14px] text-emerald-600">verified</span> Verified'
+            : '<span class="material-symbols-outlined text-[14px] text-slate-500">shield</span> Not Verified';
+        } else {
+          brokerVerificationBadge.classList.add('hidden');
+        }
+      }
 
       // Update stat labels if Broker (only if elements exist)
       const savedEl = document.getElementById('stat-saved');
@@ -934,6 +1029,7 @@
       const buyerPrefCard = document.getElementById('buyer-preferences-card');
       const brokerProfCard = document.getElementById('broker-professional-card');
       const brokerIdentityCard = document.getElementById('broker-identity-card');
+      const brokerIdentityReviewCard = document.getElementById('broker-identity-review-card');
       
       if (profile.role === 'Broker') {
         if (buyerPrefCard) buyerPrefCard.classList.add('hidden');
@@ -957,10 +1053,28 @@
             brokerIdentityCard.classList.add('hidden');
           }
         }
+        if (brokerIdentityReviewCard) {
+          const canReviewIdentity = profile.viewerRole === 'Admin'
+            || (profile.viewerRole === 'Employee' && profile.viewerEmployeeType === 'Employee 2');
+          if (!profile.isOwnProfile && canReviewIdentity && profile.reviewDocumentUrl) {
+            brokerIdentityReviewCard.classList.remove('hidden');
+            document.title = `${profile.name || 'Broker'} — Identity Review · ProjectX`;
+            document.getElementById('identity-review-page-title').textContent =
+              `${profile.name || 'Broker'} — Identity Review`;
+            document.getElementById('identity-review-document-title').textContent =
+              `${profile.name || 'Broker'} — Verification Document`;
+            document.getElementById('identity-review-back-link').href =
+              profile.viewerRole === 'Admin' ? '/admin-panel.html' : '/employee-2.html';
+            loadBrokerIdentityReviewDocument(profile.reviewDocumentUrl, profile.reviewSubmissionId, profile.name);
+          } else {
+            brokerIdentityReviewCard.classList.add('hidden');
+          }
+        }
       } else {
         if (buyerPrefCard) buyerPrefCard.classList.remove('hidden');
         if (brokerProfCard) brokerProfCard.classList.add('hidden');
         if (brokerIdentityCard) brokerIdentityCard.classList.add('hidden');
+        if (brokerIdentityReviewCard) brokerIdentityReviewCard.classList.add('hidden');
 
         // Load preferences
         if (profile.prefs) {
@@ -982,15 +1096,16 @@
 
       // If NOT own profile, apply secure view-only mode!
       if (profile.isOwnProfile === false) {
+        const isIdentityReviewRoute = new URLSearchParams(window.location.search).has('reviewSubmission');
         // 1. Change main header title & description
         const h1 = document.querySelector('h1');
-        if (h1) {
+        if (h1 && !isIdentityReviewRoute) {
           h1.textContent = `${profile.name || 'User'}'s Profile`;
           document.title = `${profile.name || 'User'}'s Profile â€” ProjectX`;
         }
         
         const subtitle = document.querySelector('.mb-10 p') || (h1 ? h1.nextElementSibling : null);
-        if (subtitle) {
+        if (subtitle && !isIdentityReviewRoute) {
           subtitle.textContent = (profile.viewerRole === 'Admin' || profile.viewerRole === 'Employee')
             ? 'View contact details and preferences.'
             : 'View public profile.';
@@ -1457,6 +1572,103 @@
 
     let identityVerificationInitialized = false;
 
+    function loadBrokerIdentityReviewDocument(documentUrl, submissionId, brokerName) {
+      const status = document.getElementById('identity-review-status');
+      const preview = document.getElementById('identity-review-preview');
+      const frame = document.getElementById('identity-review-frame');
+      const loading = document.getElementById('identity-review-loading');
+      const loadError = document.getElementById('identity-review-load-error');
+      const openLink = document.getElementById('identity-review-open-link');
+      const actions = document.getElementById('identity-review-actions');
+      const approveButton = document.getElementById('identity-review-approve');
+      const rejectButton = document.getElementById('identity-review-reject');
+      if (!status || !preview || !frame || !loading || !loadError || !openLink || !actions || !approveButton || !rejectButton) return;
+
+      status.textContent = 'Loading secure document preview…';
+      preview.classList.add('hidden');
+      frame.removeAttribute('src');
+      frame.classList.add('hidden');
+      loading.classList.remove('hidden');
+      loadError.classList.add('hidden');
+      openLink.removeAttribute('href');
+      approveButton.disabled = true;
+      rejectButton.disabled = true;
+
+      openLink.href = documentUrl;
+      preview.classList.remove('hidden');
+      let frameLoadTimeout;
+      const showPreviewFailure = () => {
+        if (frame.getAttribute('src') !== documentUrl) return;
+        window.clearTimeout(frameLoadTimeout);
+        loading.classList.add('hidden');
+        loadError.classList.remove('hidden');
+        status.textContent = 'Preview unavailable. Use the secure new-tab link to review the document.';
+      };
+      frame.onload = () => {
+        if (frame.getAttribute('src') !== documentUrl) return;
+        window.clearTimeout(frameLoadTimeout);
+        loading.classList.add('hidden');
+        loadError.classList.add('hidden');
+        frame.classList.remove('hidden');
+        approveButton.disabled = false;
+        rejectButton.disabled = false;
+        status.textContent = 'Pending verification document. Access is temporary and restricted to Admins and the assigned Employee 2 reviewer.';
+      };
+      frame.onerror = showPreviewFailure;
+      frameLoadTimeout = window.setTimeout(showPreviewFailure, 20000);
+      frame.src = documentUrl;
+
+      const setReviewing = (isReviewing) => {
+        approveButton.disabled = isReviewing;
+        rejectButton.disabled = isReviewing;
+        approveButton.textContent = isReviewing ? 'Saving…' : 'Approve & Verify';
+        rejectButton.textContent = isReviewing ? 'Saving…' : 'Decline';
+      };
+
+      approveButton.onclick = async () => {
+        if (!confirm(`Approve broker identity verification for ${brokerName || 'this broker'}?`)) return;
+        setReviewing(true);
+        try {
+          await approveBrokerIdentitySubmission(submissionId);
+          status.textContent = 'Approved — this broker is now verified.';
+          actions.classList.add('hidden');
+          preview.classList.add('hidden');
+          frame.removeAttribute('src');
+          openLink.removeAttribute('href');
+          showToast('Broker identity verified.');
+        } catch (error) {
+          showToast(error.message || 'Could not approve this verification.', true);
+          setReviewing(false);
+        }
+      };
+
+      rejectButton.onclick = async () => {
+        const reason = prompt(`Enter the reason for declining ${brokerName || 'this broker'}'s verification:`);
+        if (reason === null) return;
+        if (!reason.trim()) {
+          showToast('A rejection reason is required.', true);
+          return;
+        }
+        if (reason.trim().length > 1000) {
+          showToast('The rejection reason must be 1,000 characters or fewer.', true);
+          return;
+        }
+        setReviewing(true);
+        try {
+          await rejectBrokerIdentitySubmission(submissionId, reason.trim());
+          status.textContent = 'Declined — the rejection reason has been recorded.';
+          actions.classList.add('hidden');
+          preview.classList.add('hidden');
+          frame.removeAttribute('src');
+          openLink.removeAttribute('href');
+          showToast('Broker verification declined.');
+        } catch (error) {
+          showToast(error.message || 'Could not decline this verification.', true);
+          setReviewing(false);
+        }
+      };
+    }
+
     async function initBrokerIdentityVerificationUI() {
       const pill = document.getElementById('identity-status-pill');
       const box = document.getElementById('identity-status-box');
@@ -1499,20 +1711,22 @@
               </div>
             </div>`;
           submitBtn.disabled = false;
+          submitBtn.classList.remove('hidden');
           submitText.textContent = 'Submit Updated Credentials';
         } else if (status === 'Pending Verification' || status === 'Pending') {
           pill.className += ' bg-amber-50 text-amber-700';
-          pill.innerHTML = '<span class="material-symbols-outlined text-[13px] text-amber-600">hourglass_top</span> Under Review';
+          pill.innerHTML = '<span class="material-symbols-outlined text-[13px] text-amber-600">hourglass_top</span> Aadhaar Uploaded · Not Verified';
           box.className += ' border-amber-200 bg-amber-50 text-amber-800';
           box.innerHTML = `
             <div class="flex items-start gap-2.5">
               <span class="material-symbols-outlined text-lg text-amber-600">pending</span>
               <div>
-                <p class="font-bold">Verification Request Pending</p>
-                <p class="text-xs text-amber-700 mt-0.5">Your submitted document is currently in the review queue. Decisions are typically processed within 24–48 hours. Duplicate submissions are disabled while review is in progress.</p>
+                <p class="font-bold">Aadhaar received — verification pending</p>
+                <p class="text-xs text-amber-700 mt-0.5">Your document is in the review queue. Your broker account is not verified yet. Duplicate submissions are disabled while review is in progress.</p>
               </div>
             </div>`;
           submitBtn.disabled = true;
+          submitBtn.classList.add('hidden');
           submitText.textContent = 'Submission Under Review';
           fileInput.disabled = true;
           docTypeSelect.disabled = true;
@@ -1530,6 +1744,7 @@
               </div>
             </div>`;
           submitBtn.disabled = false;
+          submitBtn.classList.remove('hidden');
           submitText.textContent = 'Resubmit for Verification';
           fileInput.disabled = false;
           docTypeSelect.disabled = false;
@@ -1540,8 +1755,9 @@
           box.className += ' border-slate-200 bg-slate-50 text-slate-700';
           box.innerHTML = isUnsupported
             ? `<div class="flex items-start gap-2.5"><span class="material-symbols-outlined text-lg text-slate-500">info</span><div><p class="font-bold">Verification System Status</p><p class="text-xs text-slate-600 mt-0.5">Backend verification infrastructure is awaiting database migration deployment. You can test form validation below.</p></div></div>`
-            : `<div class="flex items-start gap-2.5"><span class="material-symbols-outlined text-lg text-slate-500">shield</span><div><p class="font-bold">Earn Verified Broker Credibility</p><p class="text-xs text-slate-600 mt-0.5">Upload a clear government ID (Aadhaar or Passport in PDF, JPEG, or PNG up to 10 MB). Verified brokers gain higher client trust across ProjectX.</p></div></div>`;
+            : `<div class="flex items-start gap-2.5"><span class="material-symbols-outlined text-lg text-slate-500">shield</span><div><p class="font-bold">No Aadhaar submission received</p><p class="text-xs text-slate-600 mt-0.5">Choose a clear Aadhaar card below and submit it for review. If you selected a file during signup but had to confirm your email, sign in and submit it here; selecting a file alone does not upload it.</p></div></div>`;
           submitBtn.disabled = false;
+          submitBtn.classList.remove('hidden');
           submitText.textContent = 'Submit for Verification';
           fileInput.disabled = false;
           docTypeSelect.disabled = false;
@@ -1580,6 +1796,7 @@
           showToast('Identity document submitted successfully for verification!');
           form.reset();
           progressContainer.classList.add('hidden');
+          submitBtn.innerHTML = originalBtnHtml;
           await initBrokerIdentityVerificationUI();
         } catch (submitErr) {
           console.error('Identity submission failed:', submitErr);
@@ -1783,6 +2000,14 @@
         .then(freshProfile => {
           if (freshProfile) {
             renderProfile(freshProfile);
+          } else if (targetUserId && new URLSearchParams(window.location.search).has('reviewSubmission')) {
+            document.getElementById('broker-identity-review-card')?.classList.add('hidden');
+            const notice = document.getElementById('review-access-notice');
+            const noticeText = document.getElementById('review-access-notice-text');
+            if (notice && noticeText) {
+              noticeText.textContent = 'Unauthorized access. Only an Admin or the Employee 2 assigned to this submission can view the broker profile and document.';
+              notice.classList.remove('hidden');
+            }
           } else if (targetUserId) {
             showToast('User profile not found.', true);
           }
@@ -1799,7 +2024,20 @@
         .catch(err => {
           console.error('Failed background profile load:', err);
           // Only show error toast if profile data is genuinely missing, not a render error
-          if (targetUserId && err?.message?.includes('fetch')) showToast('Failed to load profile.', true);
+          if (new URLSearchParams(window.location.search).has('reviewSubmission')) {
+            document.getElementById('broker-identity-review-card')?.classList.add('hidden');
+            const notice = document.getElementById('review-access-notice');
+            const noticeText = document.getElementById('review-access-notice-text');
+            if (notice && noticeText) {
+              noticeText.textContent = /not authorized|assigned to another reviewer|sign in/i.test(err?.message || '')
+                ? 'Unauthorized access. Only an Admin or the Employee 2 assigned to this submission can view the broker profile and document.'
+                : /no longer available/i.test(err?.message || '')
+                  ? 'This verification review is no longer available or has already been processed.'
+                  : 'Access could not be verified. Only an Admin or the Employee 2 assigned to this submission can view the broker profile and document.';
+              notice.classList.remove('hidden');
+            }
+          }
+          else if (targetUserId && err?.message?.includes('fetch')) showToast('Failed to load profile.', true);
         });
 
       let isEditing = false;

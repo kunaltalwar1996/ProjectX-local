@@ -1,7 +1,6 @@
 import { supabase } from './lib/supabase.js';
 import {
   getIdentityReviewQueue,
-  requestIdentityDocumentAccess,
   approveBrokerIdentitySubmission,
   rejectBrokerIdentitySubmission
 } from './lib/broker-identity-service.js';
@@ -322,8 +321,8 @@ async function loadEmployee2IdentityReviewQueue() {
     queueHost.innerHTML = items.map(item => {
       const brokerName = item.broker_name || item.full_name || 'ProjectX Broker';
       const docType = item.document_type || 'Identity Document';
-      const submittedAt = item.created_at
-        ? new Date(item.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+      const submittedAt = item.submitted_at || item.created_at
+        ? new Date(item.submitted_at || item.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
         : 'Recently';
 
       return `
@@ -341,7 +340,7 @@ async function loadEmployee2IdentityReviewQueue() {
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" data-action="view-doc" data-id="${esc(item.id)}"
+            <button type="button" data-action="view-doc" data-id="${esc(item.id)}" data-broker-id="${esc(item.broker_id)}"
               class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition active:scale-95">
               <span class="material-symbols-outlined text-[16px]">visibility</span> View Document
             </button>
@@ -360,21 +359,14 @@ async function loadEmployee2IdentityReviewQueue() {
 
     // Wire buttons
     queueHost.querySelectorAll('button[data-action="view-doc"]').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-id');
-        const originalHtml = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined text-[16px] animate-spin">sync</span> Loading…';
-
-        try {
-          const docUrl = await requestIdentityDocumentAccess(id);
-          window.open(docUrl, '_blank', 'noopener,noreferrer');
-        } catch (err) {
-          alert('Could not open document: ' + err.message);
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = originalHtml;
+        const brokerId = btn.getAttribute('data-broker-id');
+        if (!id || !brokerId) {
+          alert('Could not open this broker review.');
+          return;
         }
+        window.location.href = `/profile.html?id=${encodeURIComponent(brokerId)}&reviewSubmission=${encodeURIComponent(id)}`;
       });
     });
 

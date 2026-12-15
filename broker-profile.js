@@ -134,9 +134,12 @@ async function init() {
     avatarImg.onerror = () => { avatarImg.src = avatarFallback; };
     nameEl.textContent = profile.full_name;
 
-    if (profile.is_verified) {
-      verifiedBadge.classList.remove('hidden');
-    }
+    verifiedBadge.className = profile.is_verified
+      ? 'inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700'
+      : 'inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600';
+    verifiedBadge.innerHTML = profile.is_verified
+      ? '<span class="material-symbols-outlined text-[15px] text-emerald-600">verified</span> Verified Broker'
+      : '<span class="material-symbols-outlined text-[15px] text-slate-500">shield</span> Not Verified';
 
     if (profile.agency_name) {
       agencyEl.textContent = profile.agency_name;
