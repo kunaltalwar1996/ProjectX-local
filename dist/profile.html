@@ -59,12 +59,26 @@
     .stat-card:hover {
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
+    html.identity-review-route #profile-page-header,
+    html.identity-review-route #broker-referral-program,
+    html.identity-review-route #profile-layout {
+      display: none !important;
+    }
+    html.identity-review-route #identity-review-page {
+      display: block !important;
+    }
   </style>
-  <script type="module" crossorigin src="/assets/profile-RFkaP_T7.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/shared-footer-Ce8w9vK2.js">
-  <link rel="modulepreload" crossorigin href="/assets/auth-DT7_Dide.js">
-  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-DIPxtz2C.js">
-  <link rel="stylesheet" crossorigin href="/assets/shared-footer-C76Ww1W7.css">
+  <script>
+    if (new URLSearchParams(window.location.search).has('reviewSubmission')) {
+      document.documentElement.classList.add('identity-review-route');
+    }
+  </script>
+  <script type="module" crossorigin src="/assets/profile-B5O12bpR.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/shared-footer-BiJucIKU.js">
+  <link rel="modulepreload" crossorigin href="/assets/auth-6tfD04vO.js">
+  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-oIsoo7vn.js">
+  <link rel="modulepreload" crossorigin href="/assets/broker-service-DonemXwe.js">
+  <link rel="stylesheet" crossorigin href="/assets/shared-footer-BU8H4HeW.css">
 </head>
 
 <body class="estate-admin-theme bg-background text-on-background font-['Outfit'] antialiased min-h-screen flex flex-col">
@@ -100,7 +114,7 @@
   <main class="flex-1 max-w-container-max mx-auto w-full px-6 md:px-10 pt-28 pb-16">
 
     <!-- Page Header -->
-    <div class="mb-10">
+    <div id="profile-page-header" class="mb-10">
       <a id="back-link" href="/index.html" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-900 transition-colors text-sm font-medium mb-6 group">
         <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
         Back to Home
@@ -134,7 +148,56 @@
       </div>
     </section>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <section id="identity-review-page" class="hidden mx-auto w-full max-w-4xl space-y-5">
+      <a id="identity-review-back-link" href="/employee-2.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-900">
+        <span class="material-symbols-outlined text-lg">arrow_back</span>
+        Back to review queue
+      </a>
+      <div>
+        <h1 id="identity-review-page-title" class="text-2xl font-black text-slate-900">Broker Identity Review</h1>
+        <p class="mt-1 text-sm text-slate-500">Review the submitted document before approving or declining verification.</p>
+      </div>
+      <section id="review-access-notice" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950 shadow-sm" role="alert" aria-live="assertive">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-2xl text-amber-700">lock</span>
+          <div>
+            <h2 class="text-lg font-bold">Verification review unavailable</h2>
+            <p id="review-access-notice-text" class="mt-1 text-sm text-amber-900">We could not verify access to this review. No document has been displayed.</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="broker-identity-review-card" class="rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
+        <div class="mb-4">
+          <h2 id="identity-review-document-title" class="text-lg font-bold text-slate-900">Verification Document</h2>
+          <p id="identity-review-status" class="mt-1 text-sm text-slate-500">Checking access and loading document…</p>
+        </div>
+        <div id="identity-review-loading" class="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-600" role="status" aria-live="polite">
+          <span class="material-symbols-outlined animate-spin text-3xl text-indigo-600">progress_activity</span>
+          <span>Loading secure document preview…</span>
+        </div>
+        <div id="identity-review-preview" class="hidden space-y-3">
+          <p id="identity-review-load-error" class="hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+            The preview could not be loaded. Open the document in a new tab to review it.
+          </p>
+          <iframe id="identity-review-frame" title="Broker identity verification document" class="hidden h-[70vh] min-h-96 w-full rounded-xl border border-slate-200 bg-slate-50"></iframe>
+          <a id="identity-review-open-link" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-outlined text-base">open_in_new</span>
+            Open document in a new tab
+          </a>
+          <div id="identity-review-actions" class="flex flex-wrap gap-3 border-t border-slate-200 pt-4">
+            <button id="identity-review-approve" type="button" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+              Approve &amp; Verify
+            </button>
+            <button id="identity-review-reject" type="button" class="rounded-lg border border-rose-300 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60">
+              Decline
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="profile-layout" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
       <!-- Left: Avatar & Stats -->
       <div class="lg:col-span-1 space-y-6">
@@ -152,10 +215,13 @@
           <input type="file" id="avatar-file-input" class="hidden" accept="image/*" />
           <h2 id="profile-display-name" class="text-xl font-black text-slate-900 mb-1">â€”</h2>
           <p id="profile-display-email" class="text-sm text-slate-400 font-medium mb-4">â€”</p>
-          <span id="profile-display-role" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-widest rounded-full px-3 py-1.5">
-            <span class="material-symbols-outlined text-[14px]">verified_user</span>
-            Buyer
-          </span>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span id="profile-display-role" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-widest rounded-full px-3 py-1.5">
+              <span class="material-symbols-outlined text-[14px]">verified_user</span>
+              Buyer
+            </span>
+            <span id="broker-verification-badge" class="hidden items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"></span>
+          </div>
         </div>
 
         <section id="profile-rating-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" aria-label="Profile ratings">
@@ -421,21 +487,6 @@
             </div>
           </form>
         </div>
-
-        <div id="broker-identity-review-card" class="hidden rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
-          <div class="mb-4">
-            <h3 class="text-lg font-bold text-slate-900">Broker Verification Document</h3>
-            <p id="identity-review-status" class="mt-1 text-sm text-slate-500">Checking review access…</p>
-          </div>
-          <div id="identity-review-preview" class="hidden space-y-3">
-            <iframe id="identity-review-frame" title="Broker identity verification document" class="h-[70vh] min-h-96 w-full rounded-xl border border-slate-200 bg-slate-50"></iframe>
-            <a id="identity-review-open-link" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" target="_blank" rel="noopener noreferrer">
-              <span class="material-symbols-outlined text-base">open_in_new</span>
-              Open document in a new tab
-            </a>
-          </div>
-        </div>
-
 
         <!-- Broker Actions Placeholder -->
         <div id="broker-actions-container" class="space-y-6"></div>

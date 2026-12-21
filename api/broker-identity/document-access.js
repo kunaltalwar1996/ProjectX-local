@@ -10,6 +10,10 @@ const {
   writeAuditEvent
 } = require('../_broker-identity');
 
+function normalizeId(value) {
+  return typeof value === 'string' ? value.toLowerCase() : '';
+}
+
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Use POST to access a verification document.' });
   try {
@@ -17,8 +21,9 @@ module.exports = async function handler(req, res) {
     const user = await getAuthenticatedUser(req, config);
     if (!user?.id) return sendJson(res, 401, { error: 'Sign in to review verification documents.' });
     const profile = await getProfile(config, user.id);
-    const isAdmin = profile?.role === 'Admin';
-    const isEmployee2 = profile?.role === 'Employee' && profile.employee_type === 'Employee 2';
+    const currentRole = profile?.role === 'Employee' ? profile.employee_type : profile?.role;
+    const isAdmin = currentRole === 'Admin';
+    const isEmployee2 = currentRole === 'Employee 2';
     if (!isAdmin && !isEmployee2) return sendJson(res, 403, { error: 'You are not authorized to review verification documents.' });
 
     const body = await readBody(req);
@@ -26,7 +31,7 @@ module.exports = async function handler(req, res) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionId)) {
       return sendJson(res, 400, { error: 'A valid submission is required.' });
     }
-    const expectedBrokerId = body.broker_id == null ? null : String(body.broker_id).toLowerCase();
+    const expectedBrokerId = body.broker_id == null ? null : normalizeId(String(body.broker_id));
     if (expectedBrokerId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(expectedBrokerId)) {
       return sendJson(res, 400, { error: 'A valid broker is required.' });
     }
@@ -44,11 +49,11 @@ module.exports = async function handler(req, res) {
     const rows = await response.json().catch(() => null);
     if (!response.ok) throw new Error('Could not load the verification submission.');
     const submission = Array.isArray(rows) ? rows[0] : null;
-    if (!submission || (expectedBrokerId && submission.broker_id !== expectedBrokerId)
+    if (!submission || (expectedBrokerId && normalizeId(submission.broker_id) !== expectedBrokerId)
       || submission.review_status !== 'Pending' || submission.withdrawn_at || submission.superseded_at) {
       return sendJson(res, 404, { error: 'This submission is no longer available for review.' });
     }
-    if (isEmployee2 && submission.assigned_reviewer_id !== user.id) {
+    if (isEmployee2 && normalizeId(submission.assigned_reviewer_id) !== normalizeId(user.id)) {
       return sendJson(res, 403, { error: 'This submission is assigned to another reviewer.' });
     }
 

@@ -651,19 +651,29 @@
             });
             const related = Array.isArray(relatedRows) ? relatedRows[0] : relatedRows;
             if (!related) {
-              return null;
+              if (!reviewSubmissionId) return null;
+              const { data: reviewerBroker, error: reviewerBrokerError } = await supabase
+                .from('profiles')
+                .select('id, full_name, avatar_url, role')
+                .eq('id', queryUserId)
+                .eq('role', 'Broker')
+                .maybeSingle();
+              if (reviewerBrokerError) throw reviewerBrokerError;
+              if (!reviewerBroker) return null;
+              profile = reviewerBroker;
+            } else {
+              profile = {
+                id: related.id,
+                full_name: related.full_name,
+                avatar_url: related.avatar_url,
+                role: 'Buyer',
+                phone: '',
+                city: '',
+                bio: '',
+                preferences: {},
+                updated_at: null
+              };
             }
-            profile = {
-              id: related.id,
-              full_name: related.full_name,
-              avatar_url: related.avatar_url,
-              role: 'Buyer',
-              phone: '',
-              city: '',
-              bio: '',
-              preferences: {},
-              updated_at: null
-            };
           }
         }
 
@@ -1055,6 +1065,7 @@
         }
         if (brokerIdentityReviewCard) {
           const canReviewIdentity = profile.viewerRole === 'Admin'
+            || profile.viewerRole === 'Employee 2'
             || (profile.viewerRole === 'Employee' && profile.viewerEmployeeType === 'Employee 2');
           if (!profile.isOwnProfile && canReviewIdentity && profile.reviewDocumentUrl) {
             brokerIdentityReviewCard.classList.remove('hidden');
