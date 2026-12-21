@@ -2245,7 +2245,7 @@ async function openListingModal(id) {
     }
     const inputsToReset = [
         'modal-prop-title', 'modal-location', 'modal-price', 
-        'modal-intent', 'modal-type', 'modal-status', 
+        'modal-price-display', 'modal-intent', 'modal-type', 'modal-status', 
         'modal-beds', 'modal-baths', 'modal-sqft', 
         'modal-lat', 'modal-lng', 'modal-brokerage', 'modal-brokerage-type', 'modal-deposit'
     ];
@@ -2908,7 +2908,7 @@ function renderInteractiveGallery(container, mediaItems, fallbackImg) {
 
         container.innerHTML = `
         <div class="w-full">
-            <div class="h-[400px] md:h-[580px] w-full rounded-[32px] overflow-hidden relative shadow-2xl bg-slate-100">
+            <div class="h-[320px] sm:h-[440px] lg:h-[600px] w-full overflow-hidden relative rounded-3xl bg-slate-100 shadow-sm">
                 ${mainMediaHtml}
                 ${prevBtn}
                 ${nextBtn}
@@ -2975,18 +2975,24 @@ function validateListingWizardStep(step) {
         const price = document.getElementById('modal-price-display');
         const brokerage = document.getElementById('modal-brokerage');
         const deposit = document.getElementById('modal-deposit');
-        if (!price.value.trim() || parseFloat(document.getElementById('modal-price').value) <= 0) markInvalid(price);
-        if (!brokerage.value.trim() || Number(brokerage.value) < 0) markInvalid(brokerage);
-        if (!deposit.value.trim() || Number(deposit.value) < 0) markInvalid(deposit);
+        const normalizedPrice = parseFloat(document.getElementById('modal-price').value);
+        const brokerageValue = Number(brokerage.value);
+        const depositValue = Number(deposit.value);
+        if (!price.value.trim() || !Number.isFinite(normalizedPrice) || normalizedPrice <= 0) markInvalid(price);
+        if (!brokerage.value.trim() || !Number.isFinite(brokerageValue) || brokerageValue < 0) markInvalid(brokerage);
+        if (!deposit.value.trim() || !Number.isFinite(depositValue) || depositValue < 0) markInvalid(deposit);
         if (!document.getElementById('modal-intent').value) markInvalid(document.getElementById('modal-intent'));
     } else if (step === 3) {
         const sqft = document.getElementById('modal-sqft');
         const beds = document.getElementById('modal-beds');
         const baths = document.getElementById('modal-baths');
+        const sqftValue = parseInt(sqft.value, 10);
+        const bedsValue = parseInt(beds.value, 10);
+        const bathsValue = parseFloat(baths.value);
         if (!document.getElementById('modal-type').value) markInvalid(document.getElementById('modal-type'));
-        if (!sqft.value.trim() || parseInt(sqft.value, 10) <= 0) markInvalid(sqft);
-        if (!beds.value.trim() || parseInt(beds.value, 10) < 0) markInvalid(beds);
-        if (!baths.value.trim() || parseFloat(baths.value) < 0) markInvalid(baths);
+        if (!sqft.value.trim() || !Number.isFinite(sqftValue) || sqftValue <= 0) markInvalid(sqft);
+        if (!beds.value.trim() || !Number.isFinite(bedsValue) || bedsValue < 0) markInvalid(beds);
+        if (!baths.value.trim() || !Number.isFinite(bathsValue) || bathsValue < 0) markInvalid(baths);
         if (!document.getElementById('modal-status').value) markInvalid(document.getElementById('modal-status'));
     }
 
@@ -3062,7 +3068,7 @@ function injectListingModal() {
     modal.id = 'listing-modal';
     modal.className = 'hidden fixed inset-0 z-[100] items-center justify-center bg-black/50 backdrop-blur-sm';
     modal.innerHTML = `
-      <div class="bg-surface-container-lowest rounded-xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden border border-outline-variant">
+      <div class="bg-surface-container-lowest rounded-xl shadow-2xl w-full max-w-4xl mx-4 overflow-hidden border border-outline-variant">
         <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant bg-surface-container-low">
           <h3 id="modal-title" class="font-h3 text-h3 text-primary">Add New Listing</h3>
           <button onclick="closeListingModal()" class="text-slate-400 hover:text-slate-700 transition-colors">
@@ -6763,18 +6769,18 @@ async function initBuyerDetailsPage() {
     if (statusBadge) {
         statusBadge.textContent = l.status === 'Rented' && l.available_from
             ? `${l.status} · ${listingAvailabilityMarkup(l).replace(/<[^>]*>/g, '')}`
-            : l.status;
-        if (l.status === 'Active') {
-            statusBadge.className = 'bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest';
-        } else if (l.status === 'Pending') {
-            statusBadge.className = 'bg-amber-100 text-amber-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest';
-        } else if (l.status === 'Flagged') {
-            statusBadge.className = 'bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest';
-        } else if (l.status === 'Sold') {
-            statusBadge.className = 'bg-slate-100 text-slate-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest';
-        } else if (l.status === 'Rented') {
-            statusBadge.className = 'bg-violet-100 text-violet-800 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest';
-        }
+            : (l.status || '—');
+        const statusTone = {
+            Active: 'bg-emerald-100 text-emerald-800',
+            Pending: 'bg-amber-100 text-amber-800',
+            'Under Review': 'bg-blue-100 text-blue-800',
+            Flagged: 'bg-rose-100 text-rose-800',
+            Rejected: 'bg-rose-100 text-rose-800',
+            Suspended: 'bg-slate-200 text-slate-800',
+            Sold: 'bg-slate-200 text-slate-800',
+            Rented: 'bg-violet-100 text-violet-800'
+        };
+        statusBadge.className = `rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${statusTone[l.status] || 'bg-slate-100 text-slate-700'}`;
     }
 
     if (isAdminPreview) {
@@ -6967,9 +6973,9 @@ async function initBuyerDetailsPage() {
     }
 
     // Fetch and populate actual broker profile from Supabase
-    let brokerName = 'Mehdi Ali'; // Default fallback
-    let brokerRole = 'ProjectX Executive Partner';
-    let brokerImg = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'; // professional default image
+    let brokerName = 'Listing contact';
+    let brokerRole = 'Contact for this property';
+    let brokerImg = MEDIA_PLACEHOLDER;
     
     if (l.broker_id) {
         const brokerProfile = await fetchPublicBrokerIdentity(l.broker_id);
@@ -6977,10 +6983,8 @@ async function initBuyerDetailsPage() {
             if (brokerProfile.full_name) {
                 brokerName = brokerProfile.full_name;
             }
-            brokerRole = 'Broker, ProjectX';
-            if (brokerProfile.avatar_url) {
-                brokerImg = brokerProfile.avatar_url;
-            }
+            brokerRole = brokerProfile.role || 'Broker, ProjectX';
+            brokerImg = brokerProfile.avatar_url || MEDIA_PLACEHOLDER;
         }
     }
     
@@ -7001,11 +7005,7 @@ async function initBuyerDetailsPage() {
 
     const brokerImgEl = document.getElementById('detail-broker-img');
     if (brokerImgEl) {
-        if (brokerName.toLowerCase().includes('mehdi')) {
-            brokerImgEl.src = 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=200&q=80'; // handsome male avatar for Mehdi
-        } else {
-            brokerImgEl.src = brokerImg;
-        }
+        brokerImgEl.src = brokerImg;
         if (l.broker_id) {
             brokerImgEl.classList.add('cursor-pointer', 'hover:opacity-95', 'transition-opacity');
             brokerImgEl.onclick = () => {
@@ -7044,7 +7044,7 @@ async function initBuyerDetailsPage() {
     const titleEl = document.getElementById('detail-title');
     if (titleEl) titleEl.textContent = l.title;
     const addrEl = document.getElementById('detail-address');
-    if (addrEl) addrEl.innerHTML = `<span class="material-symbols-outlined text-[20px]">location_on</span> ${l.location}`;
+    if (addrEl) addrEl.innerHTML = `<span class="material-symbols-outlined text-[20px]">location_on</span><span>${escHtml(l.location || 'Location unavailable')}</span>`;
 
     // Stats
     const bedsEl = document.getElementById('detail-beds');
@@ -7052,12 +7052,12 @@ async function initBuyerDetailsPage() {
     const bathsEl = document.getElementById('detail-baths');
     if (bathsEl) bathsEl.textContent = l.baths;
     const sqftEl = document.getElementById('detail-sqft');
-    if (sqftEl) sqftEl.textContent = (l.sqft || 0).toLocaleString();
+    if (sqftEl) {
+        const sqft = Number(l.sqft);
+        sqftEl.textContent = l.sqft == null || !Number.isFinite(sqft) ? '—' : sqft.toLocaleString('en-IN');
+    }
     const typeEl = document.getElementById('detail-type');
     if (typeEl) typeEl.textContent = l.type;
-    const yearBuiltEl = document.getElementById('detail-year-built');
-    if (yearBuiltEl) yearBuiltEl.textContent = l.year_built || l.yearBuilt || '—';
-    
     const listedDateEl = document.getElementById('detail-listed-date');
     const daysOldEl = document.getElementById('detail-days-old');
     if (listedDateEl && daysOldEl) {
@@ -7069,18 +7069,44 @@ async function initBuyerDetailsPage() {
     const viewsEl = document.getElementById('detail-views');
     if (viewsEl) viewsEl.textContent = (l.views || 0).toLocaleString('en-IN');
 
+    const intentLabel = l.intent === 'Rent' ? 'For Rent' : 'For Sale';
+    const intentEl = document.getElementById('detail-intent');
+    if (intentEl) {
+        intentEl.textContent = intentLabel;
+        intentEl.classList.remove('hidden');
+    }
+    const termsIntentEl = document.getElementById('detail-terms-intent');
+    if (termsIntentEl) {
+        termsIntentEl.textContent = intentLabel;
+    }
+    const depositEl = document.getElementById('detail-deposit');
+    if (depositEl) {
+        const deposit = Number(l.deposit);
+        depositEl.textContent = l.deposit == null || l.deposit === '' || !Number.isFinite(deposit)
+            ? 'Not specified'
+            : `₹${deposit.toLocaleString('en-IN')}`;
+    }
+    const brokerageEl = document.getElementById('detail-brokerage');
+    if (brokerageEl) {
+        const brokerage = Number(l.brokerage);
+        const brokerageType = normalizeBrokerageType(l.brokerage_type) === 'annually' ? 'Annually' : 'One Time';
+        brokerageEl.textContent = l.brokerage == null || l.brokerage === '' || !Number.isFinite(brokerage)
+            ? 'Not specified'
+            : `${brokerage.toLocaleString('en-IN')} · ${brokerageType}`;
+    }
+    const descriptionSection = document.getElementById('listing-description-section');
+    const descriptionEl = document.getElementById('detail-description');
+    const description = typeof l.description === 'string' ? l.description.trim() : '';
+    if (descriptionSection && descriptionEl) {
+        descriptionEl.textContent = description;
+        descriptionSection.classList.toggle('hidden', !description);
+    }
+
     const reportBtn = document.getElementById('report-listing-btn');
     if (reportBtn) {
         reportBtn.onclick = () => {
             window.openReportModal('listing', l.id, l.title);
         };
-    }
-
-    // Description
-    const descEl = document.getElementById('detail-desc');
-    if (descEl) {
-        descEl.innerHTML = `<p>This exquisite ${l.type.toLowerCase()} located in ${l.location} offers a premium living experience with ${formatBhk(l.beds)} of living space and ${l.baths} modern bathrooms. Spanning ${(l.sqft || 0).toLocaleString()} sqft, the property features high-end finishes, abundant natural light, and breathtaking views.</p>
-        <p>Perfect for those seeking luxury and comfort, this home includes state-of-the-art amenities and is situated in a prime neighborhood with easy access to the city's best attractions.</p>`;
     }
 
     // ── [Photo Overlay Toast] ──
