@@ -1,5 +1,5 @@
 import { supabase } from './lib/supabase.js';
-import { fetchTopBrokers, filterBrokers, startBrokerChat } from './lib/broker-service.js';
+import { CANONICAL_AREAS, fetchTopBrokers, fetchTopBrokerPropertyTypes, startBrokerChat } from './lib/broker-service.js';
 
 const grid = document.getElementById('broker-directory-grid');
 const resultCount = document.getElementById('broker-results-count');
@@ -15,6 +15,8 @@ const resetBtn = document.getElementById('btn-reset-filters');
 const avatarFallback = 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=240&q=80';
 
 let allBrokers = [];
+let filterRequestId = 0;
+let loadedFilterSignature = '';
 
 function escapeHtml(value = '') {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -75,8 +77,8 @@ function render(brokers) {
       : '';
 
     return `
-      <article data-broker-id="${escapeHtml(broker.id)}"
-        class="broker-card group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-md cursor-pointer">
+      <article data-broker-id="${escapeHtml(broker.id)}" role="group" tabindex="0" aria-label="${escapeHtml(broker.full_name)} broker profile card. Press Enter to open profile."
+        class="broker-card group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer">
         <div>
           <!-- Header: Avatar + Identity -->
           <div class="flex items-start gap-4">
@@ -141,6 +143,13 @@ function render(brokers) {
         }
       }
     });
+      card.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('button[data-action="chat"]')) {
+          e.preventDefault();
+          const brokerId = card.getAttribute('data-broker-id');
+          if (brokerId) window.location.href = `/broker-profile.html?id=${encodeURIComponent(brokerId)}`;
+        }
+      });
   });
 
   // Wire message button click
@@ -154,13 +163,34 @@ function render(brokers) {
   });
 }
 
-function applyFilters() {
+async function applyFilters() {
   const query = filterSearch?.value.trim().toLowerCase() || '';
   const area = filterArea?.value || 'all';
   const propertyType = filterType?.value || 'all';
   const minRating = filterRating?.value || 'all';
+  const requestId = ++filterRequestId;
+  const filterSignature = JSON.stringify([area, propertyType, minRating]);
 
-  let filtered = filterBrokers(allBrokers, { area, propertyType, minRating });
+  let filtered;
+  if (filterSignature === loadedFilterSignature) {
+    filtered = allBrokers;
+  } else {
+    try {
+      filtered = await fetchTopBrokers({ area, propertyType, minRating });
+    } catch (error) {
+      if (requestId !== filterRequestId) return;
+      resultCount.textContent = 'Broker profiles unavailable';
+      errorBox.textContent = error.message || 'We could not load broker profiles. Please refresh and try again.';
+      errorBox.classList.remove('hidden');
+      grid.innerHTML = '';
+      return;
+    }
+    if (requestId !== filterRequestId) return;
+    allBrokers = filtered;
+    loadedFilterSignature = filterSignature;
+  }
+  if (requestId !== filterRequestId) return;
+  errorBox.classList.add('hidden');
 
   if (query) {
     filtered = filtered.filter(b => {
@@ -207,8 +237,26 @@ async function init() {
 
   try {
     errorBox.classList.add('hidden');
+    if (filterArea) {
+      filterArea.innerHTML = '<option value="all">All Areas</option>' + CANONICAL_AREAS.map(area =>
+        `<option value="${escapeHtml(area)}">${escapeHtml(area)}</option>`
+      ).join('');
+    }
+    const propertyTypesRequest = fetchTopBrokerPropertyTypes().then(propertyTypes => {
+      if (filterType) {
+        filterType.innerHTML = '<option value="all">All Property Types</option>' + propertyTypes.map(type =>
+          `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`
+        ).join('');
+      }
+    }).catch(error => {
+      console.warn('Property type filter options could not be loaded:', error);
+    });
+
+    const initialSignature = JSON.stringify(['all', 'all', 'all']);
     allBrokers = await fetchTopBrokers();
+    loadedFilterSignature = initialSignature;
     render(allBrokers);
+    await propertyTypesRequest;
   } catch (error) {
     console.error('Failed to load Top Brokers:', error);
     resultCount.textContent = 'Broker profiles unavailable';

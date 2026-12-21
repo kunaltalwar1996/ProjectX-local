@@ -19,6 +19,8 @@ const ratingContainer = document.getElementById('broker-rating-container');
 const ratingScore = document.getElementById('broker-rating-score');
 const ratingCount = document.getElementById('broker-rating-count');
 const areasContainer = document.getElementById('broker-areas-container');
+const activeListingCountEl = document.getElementById('broker-active-listing-count');
+const totalListingCountEl = document.getElementById('broker-total-listing-count');
 const messageBtn = document.getElementById('btn-message-broker');
 
 const listingsGrid = document.getElementById('broker-listings-grid');
@@ -163,6 +165,8 @@ async function init() {
         `<span class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">${escapeHtml(area)}</span>`
       ).join('');
     }
+    if (activeListingCountEl) activeListingCountEl.textContent = String(profile.active_listing_count ?? 0);
+    if (totalListingCountEl) totalListingCountEl.textContent = String(profile.total_listing_count ?? 0);
 
     // Wire message button
     messageBtn.addEventListener('click', () => {

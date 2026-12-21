@@ -412,13 +412,17 @@ function initGuestBuyerMegaMenu() {
     }
 }
 
+function requiresFreshDocument(url) {
+    const pathname = new URL(url, window.location.href).pathname;
+    return /\/(?:login|staff-login|signup|brokers|broker-profile|admin-panel|admin-listings|admin-listing-detail)(?:\.html)?\/?$/i.test(pathname);
+}
+
 function navigateTo(page) {
     const targetUrl = toAppUrl(page);
-    const targetPath = new URL(targetUrl, window.location.href).pathname;
-    // Auth pages have page-specific inline styles and initialize their role tabs
-    // from a fresh document. Do not inject them through the SPA body swap.
-    if (/\/(?:login|staff-login|signup)(?:\.html)?\/?$/i.test(targetPath)) {
-        window.location.replace(targetUrl);
+    // These pages rely on page-entry modules. A body swap cannot reliably rerun
+    // an already-loaded module, so always enter them as fresh documents.
+    if (requiresFreshDocument(targetUrl)) {
+        window.location.assign(targetUrl);
         return;
     }
     if (window.ajaxLoadPage) {
@@ -722,8 +726,8 @@ window.hasProfanity = hasProfanity;
 
 // ─── Route Maps ───────────────────────────────────────────────────────────────
 
-const buyerPages = ['index.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html', 'chats.html'];
-const guestPages  = ['index.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'shared-filter.html'];
+const buyerPages = ['index.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'brokers.html', 'broker-profile.html', 'profile.html', 'shared-filter.html', 'chats.html'];
+const guestPages  = ['index.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'brokers.html', 'broker-profile.html', 'shared-filter.html'];
 
 const roleHomePage = {
     'Admin':    'admin-panel.html',
@@ -766,10 +770,10 @@ function renderDirectoryAccount(role, signedIn) {
 }
 
 const roleAllowedPages = {
-    'Admin':    ['admin-panel.html', 'admin-listings.html', 'admin-listing-detail.html', 'broker-dashboard.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
-    'Employee 1': ['employee-1.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
-    'Employee 2': ['employee-2.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
-    'Broker':   ['broker-dashboard.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'profile.html', 'shared-filter.html'],
+    'Admin':    ['admin-panel.html', 'admin-listings.html', 'admin-listing-detail.html', 'broker-dashboard.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'brokers.html', 'broker-profile.html', 'profile.html', 'shared-filter.html'],
+    'Employee 1': ['employee-1.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'brokers.html', 'broker-profile.html', 'profile.html', 'shared-filter.html'],
+    'Employee 2': ['employee-2.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'brokers.html', 'broker-profile.html', 'profile.html', 'shared-filter.html'],
+    'Broker':   ['broker-dashboard.html', 'properties.html', 'map.html', 'search.html', 'property-details.html', 'brokers.html', 'broker-profile.html', 'profile.html', 'shared-filter.html'],
     'Buyer':    buyerPages,
     'Guest':    guestPages
 };
@@ -1457,7 +1461,9 @@ function initAppPage() {
         const accountIcons = document.querySelectorAll('.material-symbols-outlined');
         accountIcons.forEach(el => {
             if (el.textContent.trim() === 'account_circle' || el.textContent.trim() === 'logout') {
-                const c = el.closest('.items-center.gap-4') || el.closest('#mobile-trailing-actions');
+                const c = el.closest('.header-trailing-actions')
+                    || el.closest('.items-center.gap-4:not(nav)')
+                    || el.closest('#mobile-trailing-actions');
                 if (c && !containers.includes(c)) containers.push(c);
             }
         });
@@ -1467,7 +1473,9 @@ function initAppPage() {
             const signInBtns = document.querySelectorAll('button, a');
             signInBtns.forEach(el => {
                 if (el.textContent.trim().includes('Sign In') || el.textContent.trim().includes('Sign Up')) {
-                    const c = el.closest('.items-center.gap-4') || el.closest('#mobile-trailing-actions');
+                    const c = el.closest('.header-trailing-actions')
+                        || el.closest('.items-center.gap-4:not(nav)')
+                        || el.closest('#mobile-trailing-actions');
                     if (c && !containers.includes(c)) containers.push(c);
                 }
             });
@@ -2247,7 +2255,7 @@ async function openListingModal(id) {
         'modal-prop-title', 'modal-location', 'modal-price', 
         'modal-price-display', 'modal-intent', 'modal-type', 'modal-status', 
         'modal-beds', 'modal-baths', 'modal-sqft', 
-        'modal-lat', 'modal-lng', 'modal-brokerage', 'modal-brokerage-type', 'modal-deposit'
+        'modal-lat', 'modal-lng', 'modal-brokerage', 'modal-brokerage-type', 'modal-deposit', 'modal-about-listing'
     ];
     inputsToReset.forEach(inputId => {
         const el = document.getElementById(inputId);
@@ -2354,6 +2362,8 @@ async function openListingModal(id) {
     document.getElementById('modal-views').value         = listing ? listing.views     : '0';
     document.getElementById('modal-lat').value           = listing ? (listing.lat || '') : '';
     document.getElementById('modal-lng').value           = listing ? (listing.lng || '') : '';
+    const aboutListingEl = document.getElementById('modal-about-listing');
+    if (aboutListingEl) aboutListingEl.value = listing ? (listing.about_listing || '') : '';
 
     // Render the media grid (populated from listing_media or empty)
     renderMediaGrid();
@@ -2466,9 +2476,11 @@ async function saveListingForm() {
     const brokerageEl = document.getElementById('modal-brokerage');
     const brokerageTypeEl = document.getElementById('modal-brokerage-type');
     const depositEl = document.getElementById('modal-deposit');
+    const aboutListingEl = document.getElementById('modal-about-listing');
     const brokerage = Number(brokerageEl?.value) || 0;
     const brokerage_type = normalizeBrokerageType(brokerageTypeEl?.value);
     const deposit = Number(depositEl?.value) || 0;
+    const aboutListing = aboutListingEl?.value.trim() || '';
     const title    = titleEl.value.trim();
     const location = locationEl.value.trim();
     const price    = parseFloat(priceEl.value) || 0;
@@ -2487,7 +2499,7 @@ async function saveListingForm() {
     const img = coverItem ? coverItem.url : (firstImage ? firstImage.url : MEDIA_PLACEHOLDER);
 
     // Reset styles
-    [titleEl, locationEl, priceEl, intentEl, typeEl, statusEl, bedsEl, bathsEl, sqftEl, latEl, lngEl, brokerageEl, brokerageTypeEl, depositEl].forEach(el => {
+    [titleEl, locationEl, priceEl, intentEl, typeEl, statusEl, bedsEl, bathsEl, sqftEl, latEl, lngEl, brokerageEl, brokerageTypeEl, depositEl, aboutListingEl].forEach(el => {
         if (el) {
             el.classList.remove('border-red-500', 'ring-2', 'ring-red-100');
             el.classList.add('border-outline-variant');
@@ -2515,6 +2527,7 @@ async function saveListingForm() {
     if (sqftEl.value.trim() === '' || sqft <= 0) markInvalid(sqftEl);
     if (brokerageEl && (brokerageEl.value.trim() === '' || brokerage < 0)) markInvalid(brokerageEl);
     if (depositEl && (depositEl.value.trim() === '' || deposit < 0)) markInvalid(depositEl);
+    if (!aboutListing || aboutListing.length > 2000) markInvalid(aboutListingEl);
     if (latEl.value.trim() === '' || isNaN(lat) || lat < -90 || lat > 90) markInvalid(latEl);
     if (lngEl.value.trim() === '' || isNaN(lng) || lng < -180 || lng > 180) markInvalid(lngEl);
 
@@ -2608,6 +2621,7 @@ async function saveListingForm() {
     if (isEmployeeListing && !id) status = 'Under Review';
     const listingData = { 
         title, location, price, intent, type, status, beds, baths, sqft, views, lat, lng, img,
+        about_listing: aboutListing,
         brokerage, brokerage_type, deposit,
         broker_id: isEmployeeListing ? null : (user ? user.id : null),
         ...(isEmployeeListing ? { created_by: user?.id } : {})
@@ -2935,7 +2949,7 @@ function validateListingWizardStep(step) {
     const fieldsByStep = {
         1: ['modal-prop-title', 'modal-location'],
         2: ['modal-price-display', 'modal-intent', 'modal-brokerage', 'modal-deposit'],
-        3: ['modal-type', 'modal-sqft', 'modal-beds', 'modal-baths', 'modal-status']
+        3: ['modal-type', 'modal-sqft', 'modal-beds', 'modal-baths', 'modal-status', 'modal-about-listing']
     };
     const fields = (fieldsByStep[step] || []).map(id => document.getElementById(id)).filter(Boolean);
 
@@ -2994,6 +3008,8 @@ function validateListingWizardStep(step) {
         if (!beds.value.trim() || !Number.isFinite(bedsValue) || bedsValue < 0) markInvalid(beds);
         if (!baths.value.trim() || !Number.isFinite(bathsValue) || bathsValue < 0) markInvalid(baths);
         if (!document.getElementById('modal-status').value) markInvalid(document.getElementById('modal-status'));
+        const aboutListing = document.getElementById('modal-about-listing');
+        if (!aboutListing.value.trim() || aboutListing.value.trim().length > 2000) markInvalid(aboutListing);
     }
 
     if (hasErrors) {
@@ -3222,6 +3238,11 @@ function injectListingModal() {
             <div>
               <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Bathrooms *</label>
               <input id="modal-baths" type="number" min="0" step="1" placeholder="0" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-fixed"/>
+            </div>
+            <div class="md:col-span-2">
+              <label for="modal-about-listing" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">About this home *</label>
+              <textarea id="modal-about-listing" rows="5" maxlength="2000" required placeholder="Describe the home, its standout features, and what makes it a good fit. One or two paragraphs is enough." class="w-full resize-y bg-surface-container-low border border-outline-variant rounded-lg px-4 py-3 text-sm leading-6 focus:outline-none focus:ring-2 focus:ring-primary-fixed focus:border-transparent"></textarea>
+              <p class="mt-1 text-xs text-on-surface-variant">Write 1–2 paragraphs, up to 2,000 characters.</p>
             </div>
             ${userRole === 'Broker' || userRole === 'Employee 1' ? `
             <div class="md:col-span-2">
@@ -7096,7 +7117,7 @@ async function initBuyerDetailsPage() {
     }
     const descriptionSection = document.getElementById('listing-description-section');
     const descriptionEl = document.getElementById('detail-description');
-    const description = typeof l.description === 'string' ? l.description.trim() : '';
+    const description = typeof l.about_listing === 'string' ? l.about_listing.trim() : '';
     if (descriptionSection && descriptionEl) {
         descriptionEl.textContent = description;
         descriptionSection.classList.toggle('hidden', !description);
@@ -8278,7 +8299,7 @@ document.addEventListener('click', (e) => {
 
     // These pages use page-specific head styles and module entry points. Load
     // them as full documents so their styles and data scripts get normal browser lifecycle.
-    if (/\/(?:login|staff-login|signup|admin-panel|admin-listings|admin-listing-detail)(?:\.html)?\/?$/i.test(targetUrl.pathname)) return;
+    if (requiresFreshDocument(targetUrl.href)) return;
 
     e.preventDefault();
     ajaxLoadPage(targetUrl.href);
@@ -8286,6 +8307,11 @@ document.addEventListener('click', (e) => {
 
 // History popstate handling
 window.addEventListener('popstate', (e) => {
+    const targetUrl = e.state?.url || window.location.href;
+    if (requiresFreshDocument(targetUrl)) {
+        window.location.reload();
+        return;
+    }
     if (e.state && e.state.url) {
         ajaxLoadPage(e.state.url, true);
     } else {
