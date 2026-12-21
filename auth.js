@@ -2360,6 +2360,7 @@ async function openListingModal(id) {
 
     renderMediaGrid();
 
+    setListingWizardStep(1);
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     modal.style.display = 'flex';
@@ -2929,6 +2930,131 @@ function renderInteractiveGallery(container, mediaItems, fallbackImg) {
     buildHtml();
 }
 
+function validateListingWizardStep(step) {
+    const errorBanner = document.getElementById('modal-validation-error');
+    const fieldsByStep = {
+        1: ['modal-prop-title', 'modal-location'],
+        2: ['modal-price-display', 'modal-intent', 'modal-brokerage', 'modal-deposit'],
+        3: ['modal-type', 'modal-sqft', 'modal-beds', 'modal-baths', 'modal-status']
+    };
+    const fields = (fieldsByStep[step] || []).map(id => document.getElementById(id)).filter(Boolean);
+
+    fields.forEach(field => {
+        field.classList.remove('border-red-500', 'ring-2', 'ring-red-100');
+        field.classList.add('border-outline-variant');
+    });
+
+    let hasErrors = false;
+    const markInvalid = field => {
+        if (!field) return;
+        field.classList.remove('border-outline-variant');
+        field.classList.add('border-red-500', 'ring-2', 'ring-red-100');
+        hasErrors = true;
+    };
+
+    if (step === 1) {
+        const title = document.getElementById('modal-prop-title');
+        const location = document.getElementById('modal-location');
+        const lat = parseFloat(document.getElementById('modal-lat').value);
+        const lng = parseFloat(document.getElementById('modal-lng').value);
+        if (!title.value.trim()) markInvalid(title);
+        if (!location.value.trim()) markInvalid(location);
+        if (!Number.isFinite(lat) || lat < -90 || lat > 90 || !Number.isFinite(lng) || lng < -180 || lng > 180) {
+            hasErrors = true;
+        }
+        const profanityFound = window.hasProfanity && (
+            window.hasProfanity(title.value.trim()) || window.hasProfanity(location.value.trim())
+        );
+        if (profanityFound) {
+            if (window.hasProfanity(title.value.trim())) markInvalid(title);
+            if (window.hasProfanity(location.value.trim())) markInvalid(location);
+            if (errorBanner) errorBanner.querySelector('span:last-child').textContent =
+                'WARNING: Swearing is strictly prohibited! Please remove all offensive language to proceed.';
+        }
+    } else if (step === 2) {
+        const price = document.getElementById('modal-price-display');
+        const brokerage = document.getElementById('modal-brokerage');
+        const deposit = document.getElementById('modal-deposit');
+        if (!price.value.trim() || parseFloat(document.getElementById('modal-price').value) <= 0) markInvalid(price);
+        if (!brokerage.value.trim() || Number(brokerage.value) < 0) markInvalid(brokerage);
+        if (!deposit.value.trim() || Number(deposit.value) < 0) markInvalid(deposit);
+        if (!document.getElementById('modal-intent').value) markInvalid(document.getElementById('modal-intent'));
+    } else if (step === 3) {
+        const sqft = document.getElementById('modal-sqft');
+        const beds = document.getElementById('modal-beds');
+        const baths = document.getElementById('modal-baths');
+        if (!document.getElementById('modal-type').value) markInvalid(document.getElementById('modal-type'));
+        if (!sqft.value.trim() || parseInt(sqft.value, 10) <= 0) markInvalid(sqft);
+        if (!beds.value.trim() || parseInt(beds.value, 10) < 0) markInvalid(beds);
+        if (!baths.value.trim() || parseFloat(baths.value) < 0) markInvalid(baths);
+        if (!document.getElementById('modal-status').value) markInvalid(document.getElementById('modal-status'));
+    }
+
+    if (hasErrors) {
+        if (errorBanner) {
+            if (!(step === 1 && window.hasProfanity && (
+                window.hasProfanity(document.getElementById('modal-prop-title').value.trim()) ||
+                window.hasProfanity(document.getElementById('modal-location').value.trim())
+            ))) {
+                errorBanner.querySelector('span:last-child').textContent = step === 1
+                    ? 'Enter a property title and location, then select a suggested location or use the map to set its coordinates.'
+                    : 'Please fill in all fields on this step with valid information.';
+            }
+            errorBanner.classList.remove('hidden');
+            errorBanner.classList.add('flex');
+            errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        showToast('Please correct the highlighted fields before continuing.');
+        return false;
+    }
+
+    if (errorBanner) {
+        errorBanner.classList.add('hidden');
+        errorBanner.classList.remove('flex');
+    }
+    return true;
+}
+
+function setListingWizardStep(step) {
+    const modal = document.getElementById('listing-modal');
+    if (!modal) return;
+    const boundedStep = Math.max(1, Math.min(3, step));
+    modal.dataset.currentStep = String(boundedStep);
+
+    modal.querySelectorAll('.listing-form-step').forEach(panel => {
+        panel.classList.toggle('hidden', Number(panel.dataset.step) !== boundedStep);
+    });
+    modal.querySelectorAll('.listing-step-indicator').forEach(indicator => {
+        const indicatorStep = Number(indicator.dataset.step);
+        indicator.classList.toggle('bg-primary', indicatorStep <= boundedStep);
+        indicator.classList.toggle('bg-outline-variant', indicatorStep > boundedStep);
+    });
+
+    const stepLabel = document.getElementById('listing-step-label');
+    const progressLabel = document.getElementById('listing-progress-label');
+    const progressBar = document.getElementById('listing-progress-bar');
+    const backButton = document.getElementById('listing-step-back');
+    const nextButton = document.getElementById('listing-step-next');
+    const saveButton = document.getElementById('listing-step-save');
+    if (stepLabel) stepLabel.textContent = `Step ${boundedStep} of 3`;
+    if (progressLabel) progressLabel.textContent = `${Math.round((boundedStep / 3) * 100)}%`;
+    if (progressBar) progressBar.style.width = `${(boundedStep / 3) * 100}%`;
+    if (backButton) backButton.classList.toggle('hidden', boundedStep === 1);
+    if (nextButton) nextButton.classList.toggle('hidden', boundedStep === 3);
+    if (saveButton) saveButton.classList.toggle('hidden', boundedStep !== 3);
+}
+
+function nextListingWizardStep() {
+    const modal = document.getElementById('listing-modal');
+    const currentStep = Number(modal?.dataset.currentStep || 1);
+    if (validateListingWizardStep(currentStep)) setListingWizardStep(currentStep + 1);
+}
+
+function previousListingWizardStep() {
+    const modal = document.getElementById('listing-modal');
+    setListingWizardStep(Number(modal?.dataset.currentStep || 1) - 1);
+}
+
 function injectListingModal() {
     if (document.getElementById('listing-modal')) return;
 
@@ -2943,14 +3069,33 @@ function injectListingModal() {
             <span class="material-symbols-outlined text-[24px]">close</span>
           </button>
         </div>
-        <div class="p-6 overflow-y-auto max-h-[70vh]">
+        <div class="px-6 pt-4">
+          <div class="flex items-center justify-between mb-2">
+            <p id="listing-step-label" class="text-xs font-semibold text-on-surface-variant">Step 1 of 3</p>
+            <p id="listing-progress-label" class="text-xs font-bold text-primary">33%</p>
+          </div>
+          <div class="h-1.5 rounded-full bg-surface-container overflow-hidden">
+            <div id="listing-progress-bar" class="h-full rounded-full bg-primary transition-all duration-300" style="width: 33.333%"></div>
+          </div>
+          <div class="flex gap-1.5 mt-2">
+            <div class="listing-step-indicator h-1 flex-1 rounded-full bg-primary" data-step="1"></div>
+            <div class="listing-step-indicator h-1 flex-1 rounded-full bg-outline-variant" data-step="2"></div>
+            <div class="listing-step-indicator h-1 flex-1 rounded-full bg-outline-variant" data-step="3"></div>
+          </div>
+        </div>
+        <div class="p-6 overflow-y-auto max-h-[62vh]">
           <div id="modal-validation-error" class="hidden mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs font-medium flex items-center gap-2">
             <span class="material-symbols-outlined text-[18px]">warning</span>
             <span>Please fill in all fields with valid information before saving.</span>
           </div>
+          <input type="hidden" id="modal-id"/>
+          <input type="hidden" id="modal-views"/>
+          <div class="listing-form-step" data-step="1">
+          <div class="mb-4">
+            <h4 class="text-base font-semibold text-primary">Property basics</h4>
+            <p class="text-xs text-on-surface-variant mt-1">Add a clear title, location, and optional photos or videos.</p>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <input type="hidden" id="modal-id"/>
-            <input type="hidden" id="modal-views"/>
             <div class="md:col-span-2">
               <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Property Title *</label>
               <input id="modal-prop-title" type="text" placeholder="e.g. Fully Furnished 3BHK, Near Metro" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-fixed focus:border-transparent"/>
@@ -2987,6 +3132,14 @@ function injectListingModal() {
               </div>
               <input type="hidden" id="modal-img" />
             </div>
+          </div>
+          </div>
+          <div class="listing-form-step hidden" data-step="2">
+          <div class="mb-4">
+            <h4 class="text-base font-semibold text-primary">Pricing and intent</h4>
+            <p class="text-xs text-on-surface-variant mt-1">Set the price and financial terms for this property.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
 
               <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Price *</label>
@@ -3036,6 +3189,14 @@ function injectListingModal() {
                 class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-fixed"/>
             </div>
 
+          </div>
+          </div>
+          <div class="listing-form-step hidden" data-step="3">
+          <div class="mb-4">
+            <h4 class="text-base font-semibold text-primary">Property details</h4>
+            <p class="text-xs text-on-surface-variant mt-1">Complete the property details, then save your listing.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Property Type *</label>
               <select id="modal-type" class="w-full bg-surface-container-low border border-outline-variant rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-fixed">
@@ -3072,14 +3233,22 @@ function injectListingModal() {
             <input type="hidden" id="modal-lat" value="" />
             <input type="hidden" id="modal-lng" value="" />
           </div>
+          </div>
         </div>
-        <div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex justify-end gap-3">
+        <div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between gap-3">
+          <button id="listing-step-back" type="button" onclick="previousListingWizardStep()" class="hidden px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant text-sm font-medium hover:bg-surface-container transition-colors">Back</button>
+          <div class="flex justify-end gap-3 ml-auto">
           <button onclick="closeListingModal()" class="px-5 py-2 rounded-lg border border-outline-variant text-on-surface-variant text-sm font-medium hover:bg-surface-container transition-colors">Cancel</button>
-          <button onclick="saveListingForm()" class="px-5 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:opacity-90 transition-opacity">Save Listing</button>
+          <button id="listing-step-next" type="button" onclick="nextListingWizardStep()" class="px-5 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:opacity-90 transition-opacity">Next</button>
+          <button id="listing-step-save" type="button" onclick="saveListingForm()" class="hidden px-5 py-2 rounded-lg bg-primary text-on-primary text-sm font-medium hover:opacity-90 transition-opacity">Save Listing</button>
+          </div>
         </div>
       </div>
     `;
     document.body.appendChild(modal);
+    window.nextListingWizardStep = nextListingWizardStep;
+    window.previousListingWizardStep = previousListingWizardStep;
+    setListingWizardStep(1);
     modal.addEventListener('click', (e) => { if (e.target === modal) closeListingModal(); });
 
     // Price auto-converter
