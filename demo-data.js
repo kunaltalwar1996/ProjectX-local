@@ -1,6 +1,7 @@
 // demo-data.js — Realistic Mumbai & Delhi property listings (inspired by real market data)
 // Automatically seeds the property grid on properties.html and map.html
 import { listingAgeBadgeMarkup } from './lib/listing-card-presentation.js';
+import { formatListingPrice } from './lib/price-format.js';
 
 const DEMO_LISTINGS = [
   {
@@ -15,15 +16,7 @@ const DEMO_LISTINGS = [
 
 // Utility: format price for display
 function formatPrice(price, intent = "Buy") {
-  if (intent === "Rent") {
-    const p = parseFloat(price);
-    if (isNaN(p)) return "—";
-    return `₹${p.toLocaleString('en-IN')}<span class="text-[10px] font-normal text-slate-400">/mo</span>`;
-  }
-  const crore = parseFloat(price);
-  if (isNaN(crore)) return "—";
-  if (crore >= 1) return `₹${crore.toFixed(crore % 1 === 0 ? 0 : 1)} Cr`;
-  return `₹${(crore * 100).toFixed(0)} L`;
+  return formatListingPrice(price, intent, { html: true });
 }
 
 // Keep the exact listing date in the card footer; the age appears on the image.

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>ProjectX - Shared Filter</title>
+  <title>Dhundho - Shared Filter</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
     rel="stylesheet" />
@@ -21,7 +21,7 @@
   <nav class="fixed top-0 w-full z-50 bg-white border-b border-slate-200 shadow-sm h-16 shrink-0 flex items-center">
     <div class="max-w-[1280px] mx-auto px-6 w-full flex items-center justify-between gap-8">
       <div class="flex items-center gap-2">
-        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">ProjectX</a>
+        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">Dhundho</a>
       </div>
       <div class="hidden md:flex items-center gap-8">
         <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
@@ -102,6 +102,7 @@
   <script type="module">
     import { supabase } from '/lib/supabase.js';
     import { listingAgeBadgeMarkup } from '/lib/listing-card-presentation.js';
+    import { formatListingPrice } from '/lib/price-format.js';
 
     // Haversine formula for geospatial distance in meters
     function getHaversineDistance(lat1, lon1, lat2, lon2) {
@@ -120,11 +121,7 @@
     }
 
     function formatPrice(val, intent) {
-      if (typeof window.formatListingPrice === 'function') {
-        return window.formatListingPrice(val, intent);
-      }
-      if (intent === 'Rent') return `₹${Number(val).toLocaleString('en-IN')}/mo`;
-      return `₹${val} Cr`;
+      return formatListingPrice(val, intent);
     }
 
     function formatIntentDisplay(intent) {
@@ -177,7 +174,7 @@
 
         // Fetch broker profile info
         let brokerName = 'Partner Broker';
-        let brokerCompany = 'ProjectX Premier Partner';
+        let brokerCompany = 'Dhundho Premier Partner';
         const { data: brokerRows } = await supabase
           .rpc('get_public_broker_identity', { p_broker_id: filter.broker_id });
         const profile = Array.isArray(brokerRows) ? brokerRows[0] : brokerRows;

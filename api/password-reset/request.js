@@ -17,7 +17,7 @@ module.exports = async function handler(req, res) {
       p_now: issuedAt.toISOString()
     });
 
-    if (result?.result === 'not_found') return sendJson(res, 404, { error: 'No ProjectX account was found for that email address. Check it and try again.' });
+    if (result?.result === 'not_found') return sendJson(res, 404, { error: 'No Dhundho account was found for that email address. Check it and try again.' });
     if (result?.result === 'cooldown') return sendJson(res, 429, { error: `Please wait ${result.retry_after || 60} seconds before requesting another code.`, retryAfter: result.retry_after || 60 });
     if (result?.result === 'rate_limited') return sendJson(res, 429, { error: `Too many reset codes were requested. Try again in ${Math.ceil((result.retry_after || 3600) / 60)} minutes.`, retryAfter: result.retry_after || 3600 });
     if (result?.result !== 'sent') throw new Error('The reset code could not be issued. Try again.');

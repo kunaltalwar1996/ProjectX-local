@@ -22,7 +22,7 @@ DECLARE confirmation_id text;
 BEGIN
   IF NEW.available_from IS NOT DISTINCT FROM OLD.available_from THEN RETURN NEW; END IF;
   IF EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = auth.uid() AND p.role = 'Admin') THEN RETURN NEW; END IF;
-  confirmation_id := current_setting('projectx.deal_confirmation_id', true);
+  confirmation_id := current_setting('dhundho.deal_confirmation_id', true);
   IF confirmation_id IS NOT NULL AND EXISTS (
     SELECT 1 FROM public.listing_deals d
     WHERE d.id::text = confirmation_id AND d.listing_id = OLD.id
@@ -190,7 +190,7 @@ BEGIN
   UPDATE public.listing_deals SET status = 'confirmed', reviewed_by = auth.uid(), reviewed_at = now(), closed_at = now(),
     employee_note = NULLIF(trim(p_note), ''), lease_start_on = lease_start, lease_end_on = lease_end, updated_at = now()
   WHERE id = p_deal_id;
-  PERFORM set_config('projectx.deal_confirmation_id', p_deal_id::text, true);
+  PERFORM set_config('dhundho.deal_confirmation_id', p_deal_id::text, true);
   UPDATE public.listings SET status = final_listing_status,
     intent = CASE WHEN deal_row.transaction_type = 'rent' THEN 'Rent' ELSE 'Buy' END,
     available_from = CASE WHEN deal_row.transaction_type = 'rent' THEN lease_end ELSE NULL END, updated_at = now()

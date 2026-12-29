@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>ProjectX - Rent</title>
+  <title>Dhundho - Rent</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
     rel="stylesheet" />
@@ -23,7 +23,7 @@
     <div class="max-w-[1280px] mx-auto px-6 w-full flex items-center justify-between gap-8">
       <!-- Brand -->
       <div class="flex items-center gap-2">
-        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">ProjectX</a>
+        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">Dhundho</a>
       </div>
       <!-- Navigation Links -->
       <div class="hidden md:flex items-center gap-8">
@@ -235,21 +235,15 @@
               </div>
             </div>
           </div>
-          <!-- Pagination (Static) -->
-          <div class="mt-20 flex items-center justify-center gap-2">
-            <button
-              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-all">
+          <nav id="property-pagination" class="mt-12 flex flex-wrap items-center justify-center gap-2" aria-label="Property listing pages" hidden>
+            <button type="button" data-pagination-prev aria-label="Previous page" class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-all hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40">
               <span class="material-symbols-outlined">arrow_back</span>
             </button>
-            <button
-              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full bg-slate-900 text-white font-bold text-sm">1</button>
-            <button
-              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-white font-bold text-sm">2</button>
-            <button
-              class="pagination-btn w-12 h-12 flex items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:text-slate-900 hover:border-slate-900 transition-all">
+            <div data-pagination-pages class="flex flex-wrap items-center justify-center gap-2"></div>
+            <button type="button" data-pagination-next aria-label="Next page" class="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-all hover:border-slate-900 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-40">
               <span class="material-symbols-outlined">arrow_forward</span>
             </button>
-          </div>
+          </nav>
         </div>
       </div>
     </div>

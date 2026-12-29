@@ -38,12 +38,11 @@ BEGIN
     RETURN;
   END IF;
 
-  -- First rank every active listing in a broad 750 km bounding box. Similarity
-  -- traits affect ranking only; they never exclude an otherwise valid listing.
-  -- If that does not fill the carousel, stage two fills from all active inventory.
-  FOR match_stage IN 1..2 LOOP
+  -- Recommend only active listings with coordinates within 1 km.
+  -- Similarity traits affect ranking only; they do not widen the radius.
+  FOR match_stage IN 1..1 LOOP
     EXIT WHEN found_count >= max_results;
-    radius_km := CASE WHEN match_stage = 1 THEN 750 ELSE NULL END;
+    radius_km := 1;
     lat_delta := CASE WHEN radius_km IS NULL OR base_listing.lat IS NULL THEN NULL ELSE radius_km / 110.574 END;
     lng_delta := CASE WHEN radius_km IS NULL OR base_listing.lat IS NULL THEN NULL
       ELSE LEAST(180.0, radius_km / (111.320 * GREATEST(ABS(COS(RADIANS(base_listing.lat))), 0.01))) END;
@@ -62,9 +61,14 @@ BEGIN
       WHERE l.status = 'Active'
         AND l.id <> base_listing.id
         AND NOT (l.id = ANY(seen_ids))
-        AND (radius_km IS NULL OR base_listing.lat IS NULL OR base_listing.lng IS NULL
-          OR (l.lat BETWEEN base_listing.lat - lat_delta AND base_listing.lat + lat_delta
-              AND l.lng BETWEEN base_listing.lng - lng_delta AND base_listing.lng + lng_delta))
+        AND base_listing.lat IS NOT NULL AND base_listing.lng IS NOT NULL
+        AND l.lat IS NOT NULL AND l.lng IS NOT NULL
+        AND l.lat BETWEEN base_listing.lat - lat_delta AND base_listing.lat + lat_delta
+        AND l.lng BETWEEN base_listing.lng - lng_delta AND base_listing.lng + lng_delta
+        AND 6371.0 * 2 * ASIN(SQRT(LEAST(1.0,
+          POWER(SIN(RADIANS(l.lat - base_listing.lat) / 2), 2) +
+          COS(RADIANS(base_listing.lat)) * COS(RADIANS(l.lat)) *
+          POWER(SIN(RADIANS(l.lng - base_listing.lng) / 2), 2)))) <= radius_km
       ORDER BY
         (lower(btrim(l.intent)) = lower(btrim(base_listing.intent))) DESC NULLS LAST,
         (lower(btrim(l.type)) = lower(btrim(base_listing.type))) DESC NULLS LAST,

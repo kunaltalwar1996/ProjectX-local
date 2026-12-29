@@ -1,10 +1,10 @@
-# ProjectX Architecture Guide
+# Dhundho Architecture Guide
 
 > Read-only reverse engineering based on the checked-in project and the supplied column inventory. No application code was changed. This document describes observed source paths and calls; it does not claim that the deployed Supabase project or policies were verified.
 
 # 1. Project Overview
 
-ProjectX is a multi-page real-estate marketplace prototype/site for browsing properties and maps, viewing property details, saving listings, contacting brokers, and managing listings and users through Broker, Employee, and Admin workspaces. The pages are mostly static HTML with utility-class styling and browser-side JavaScript. Supabase is the hosted authentication, database, file storage, realtime and Edge Function provider.
+Dhundho is a multi-page real-estate marketplace prototype/site for browsing properties and maps, viewing property details, saving listings, contacting brokers, and managing listings and users through Broker, Employee, and Admin workspaces. The pages are mostly static HTML with utility-class styling and browser-side JavaScript. Supabase is the hosted authentication, database, file storage, realtime and Edge Function provider.
 
 The key architectural fact is that there is no project-owned application server or REST API in this repository. Browser modules use the Supabase JS client and the configured public/anon key to query Postgres and Storage directly. A single Supabase Edge Function is called directly for staff-user creation; its implementation is external to this repository.
 
@@ -273,4 +273,4 @@ Vercel → static files + signup/shared-filter rewrites
 
 # 20. Final Mental Model
 
-Think of ProjectX as a set of HTML screens sharing a large browser-side coordinator (`auth.js`). The browser authenticates with Supabase, reads the user role, chooses a page, then performs most business operations directly against Supabase tables and buckets. Buyer, broker, employee, and admin workflows are UI variants over the same tables, with some logic centralized and some repeated inline. `lib/supabase.js` is the only common database-client factory; there is no local backend layer. The most important safety boundary is therefore the external Supabase policy configuration, which this source snapshot does not reveal.
+Think of Dhundho as a set of HTML screens sharing a large browser-side coordinator (`auth.js`). The browser authenticates with Supabase, reads the user role, chooses a page, then performs most business operations directly against Supabase tables and buckets. Buyer, broker, employee, and admin workflows are UI variants over the same tables, with some logic centralized and some repeated inline. `lib/supabase.js` is the only common database-client factory; there is no local backend layer. The most important safety boundary is therefore the external Supabase policy configuration, which this source snapshot does not reveal.

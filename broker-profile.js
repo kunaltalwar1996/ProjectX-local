@@ -1,5 +1,6 @@
 import { supabase } from './lib/supabase.js';
 import { fetchPublicBrokerProfile, startBrokerChat, normalizePropertyType } from './lib/broker-service.js';
+import { formatListingPrice } from './lib/price-format.js';
 
 const avatarFallback = 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=240&q=80';
 const propertyImageFallback = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80';
@@ -35,15 +36,7 @@ function escapeHtml(value = '') {
 }
 
 function formatPrice(val, intent) {
-  const num = Number(val || 0);
-  if (!num) return 'Price on Request';
-  if (intent === 'Rent') {
-    return `₹${num.toLocaleString('en-IN')} / mo`;
-  }
-  if (num >= 1) {
-    return `₹${num.toFixed(2)} Cr`;
-  }
-  return `₹${(num * 100).toFixed(0)} Lac`;
+  return formatListingPrice(val, intent);
 }
 
 function renderPropertyCard(listing) {
@@ -129,7 +122,7 @@ async function init() {
     const profile = await fetchPublicBrokerProfile(brokerId);
 
     // Update document title
-    document.title = `${profile.full_name} — Broker Profile | ProjectX`;
+    document.title = `${profile.full_name} — Broker Profile | Dhundho`;
 
     // Populate Hero Section
     avatarImg.src = profile.avatar_url || avatarFallback;

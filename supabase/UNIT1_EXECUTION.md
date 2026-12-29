@@ -1,7 +1,7 @@
 # Unit 1 Execution Guide — Project X Security Remediation
 ## Profiles · Listing Visibility · Media · Storage
 
-**Repository:** `E:\Project X\ProjectX-mirror\ProjectX-mirror-mvp`  
+**Repository:** `E:\Project X\dhundho-mirror\dhundho-mirror-mvp`  
 **Branch:** `mvp`  
 **Supabase project:** `xjpqxhbuuevaplvthvsf.supabase.co`
 
@@ -21,7 +21,7 @@ Before touching the database, review and confirm the state of the repository.
 ### 1.1 Verify branch and status
 
 ```bash
-cd "E:\Project X\ProjectX-mirror\ProjectX-mirror-mvp"
+cd "E:\Project X\dhundho-mirror\dhundho-mirror-mvp"
 git branch
 git status
 ```

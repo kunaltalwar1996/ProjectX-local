@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>My Profile â€” ProjectX</title>
-  <meta name="description" content="Manage your ProjectX buyer profile, personal details, and preferences." />
+  <title>My Profile â€” Dhundho</title>
+  <meta name="description" content="Manage your Dhundho buyer profile, personal details, and preferences." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -84,7 +84,7 @@
     <div class="max-w-[1280px] mx-auto px-6 w-full flex items-center justify-between gap-8">
       <!-- Brand -->
       <div class="flex items-center gap-2">
-        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">ProjectX</a>
+        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">Dhundho</a>
       </div>
       <!-- Navigation Links -->
       <div class="hidden md:flex items-center gap-8" id="nav-links-container">
@@ -877,8 +877,8 @@
       
       const formattedNumber = `91${rawNumber}`;
       const text = isBrokerText
-        ? `Hi ${fullName}, I am a broker from ProjectX reaching out regarding your property inquiry.`
-        : `Hi ${fullName}, I found your profile on ProjectX and would like to discuss a property.`;
+        ? `Hi ${fullName}, I am a broker from Dhundho reaching out regarding your property inquiry.`
+        : `Hi ${fullName}, I found your profile on Dhundho and would like to discuss a property.`;
         
       return `https://wa.me/${formattedNumber}?text=${encodeURIComponent(text)}`;
     }
@@ -1069,7 +1069,7 @@
             || (profile.viewerRole === 'Employee' && profile.viewerEmployeeType === 'Employee 2');
           if (!profile.isOwnProfile && canReviewIdentity && profile.reviewDocumentUrl) {
             brokerIdentityReviewCard.classList.remove('hidden');
-            document.title = `${profile.name || 'Broker'} — Identity Review · ProjectX`;
+            document.title = `${profile.name || 'Broker'} — Identity Review · Dhundho`;
             document.getElementById('identity-review-page-title').textContent =
               `${profile.name || 'Broker'} — Identity Review`;
             document.getElementById('identity-review-document-title').textContent =
@@ -1112,7 +1112,7 @@
         const h1 = document.querySelector('h1');
         if (h1 && !isIdentityReviewRoute) {
           h1.textContent = `${profile.name || 'User'}'s Profile`;
-          document.title = `${profile.name || 'User'}'s Profile â€” ProjectX`;
+          document.title = `${profile.name || 'User'}'s Profile â€” Dhundho`;
         }
         
         const subtitle = document.querySelector('.mb-10 p') || (h1 ? h1.nextElementSibling : null);
@@ -1322,7 +1322,7 @@
               <!-- Contact Broker -->
               <div class="space-y-3">
                 <label class="profile-label">Contact Broker</label>
-                <button id="btn-start-projectx-chat" type="button" class="btn-primary w-full text-xs py-2.5 active:scale-[0.98]">
+                <button id="btn-start-Dhundho-chat" type="button" class="btn-primary w-full text-xs py-2.5 active:scale-[0.98]">
                   <span class="material-symbols-outlined text-[18px]">chat</span>
                   Start a chat
                 </button>
@@ -1395,24 +1395,24 @@
               }
             }
 
-            const projectXChatBtn = document.getElementById('btn-start-projectx-chat');
-            if (projectXChatBtn) projectXChatBtn.onclick = async () => {
+            const DhundhoChatBtn = document.getElementById('btn-start-Dhundho-chat');
+            if (DhundhoChatBtn) DhundhoChatBtn.onclick = async () => {
               const { data: { user } } = await supabase.auth.getUser();
               if (!user) {
                 window.navigateTo('/login.html');
                 return;
               }
               if (user.id === targetUserId) return showToast('You cannot start a chat with yourself.', true);
-              projectXChatBtn.disabled = true;
-              projectXChatBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Opening chat…';
+              DhundhoChatBtn.disabled = true;
+              DhundhoChatBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">sync</span> Opening chat…';
               const { data: conversationId, error } = await supabase.rpc('start_direct_broker_chat', { p_broker_id: targetUserId });
               if (error || !conversationId) {
                 const rpcMissing = /could not find the function|schema cache/i.test(error?.message || '');
                 showToast(rpcMissing
                   ? 'Direct chat is not enabled on the server yet. Apply the latest Supabase migration, then try again.'
                   : (error?.message || 'Unable to start a chat.'), true);
-                projectXChatBtn.disabled = false;
-                projectXChatBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">chat</span> Start a chat';
+                DhundhoChatBtn.disabled = false;
+                DhundhoChatBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">chat</span> Start a chat';
                 return;
               }
               window.navigateTo(`/chats.html?conversation=${encodeURIComponent(conversationId)}`);
@@ -1961,7 +1961,7 @@
       }
     };
 
-    window.addEventListener('projectx:wishlist-changed', () => {
+    window.addEventListener('Dhundho:wishlist-changed', () => {
       if (document.getElementById('saved-listings-card')) renderSavedListings();
     });
 

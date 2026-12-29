@@ -359,6 +359,7 @@ Loading platform user profiles...
 </div>
 <script type="module">
 import { supabase } from './lib/supabase.js';
+import { formatListingPrice } from './lib/price-format.js';
 import {
   getIdentityReviewQueue,
   getIdentityReviewers,
@@ -866,7 +867,7 @@ async function loadAdminBrokerVerificationQueue() {
 
     const reviewers = await getIdentityReviewers();
     tbody.innerHTML = items.map(item => {
-      const brokerName = item.broker_name || item.full_name || 'ProjectX Broker';
+      const brokerName = item.broker_name || item.full_name || 'Dhundho Broker';
       const docType = item.document_type || 'Identity Document';
       const submittedAt = item.submitted_at || item.created_at
         ? new Date(item.submitted_at || item.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
@@ -1291,11 +1292,7 @@ async function loadListingsModeration() {
   }
 
   container.innerHTML = listings.map(lst => {
-    const priceStr = new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0
-    }).format(lst.price);
+    const priceStr = formatListingPrice(lst.price, lst.intent);
 
     const imageSrc = lst.img || 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=120&q=80';
     const virtualVerifiers = staffList.filter(s => s.role === 'Employee' && s.employee_type === 'Employee 1');

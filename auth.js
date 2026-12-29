@@ -4,6 +4,7 @@ import { listingAgeBadgeMarkup } from './lib/listing-card-presentation.js';
 import { attachMapRadiusSelection, distanceInMeters } from './lib/map-radius-selection.js';
 import { initBrokerListingDeals, initEmployee1DealReview } from './lib/listing-deals.js';
 import { ensureSharedFooter } from './lib/shared-footer.js';
+import { formatListingPrice as formatListingPriceValue } from './lib/price-format.js';
 
 const wishlistPending = new Set();
 
@@ -40,7 +41,7 @@ window.refreshWishlistUI = async function({ refresh = true } = {}) {
     }
 };
 
-window.addEventListener('projectx:wishlist-changed', (event) => {
+window.addEventListener('Dhundho:wishlist-changed', (event) => {
     const ids = event.detail?.ids || [];
     window.projectWishlistIds = ids;
     paintWishlistButtons(ids);
@@ -107,6 +108,7 @@ let isLoginPage = currentPage === 'login.html' || currentPage === 'staff-login.h
 let activeInquiryId = null;
 let activeInquiryRecord = null;
 let updateHeaderVisibility = null;
+let verifiedHeaderRole = 'Guest';
 let referrerId = null;
 let uploadedMedia = [];
 let listingEditSnapshot = null;
@@ -169,15 +171,8 @@ function getListingCity(location) {
     return parts.reverse().find(part => !LISTING_LOCATION_STATE_NAMES.has(part.toLowerCase())) || value || 'Nearby';
 }
 
-function formatListingPrice(price, intent, { html = false } = {}) {
-    const amount = parseFloat(price);
-    if (Number.isNaN(amount)) return '—';
-    if (intent === 'Rent') {
-        const formatted = `₹${amount.toLocaleString('en-IN')}`;
-        return html ? `${formatted}<span class="text-[10px] font-normal text-slate-400">/mo</span>` : `${formatted}/mo`;
-    }
-    if (amount >= 1) return `₹${amount % 1 === 0 ? amount : amount.toFixed(2)} Cr`;
-    return `₹${(amount * 100).toFixed(0)} L`;
+function formatListingPrice(price, intent, options = {}) {
+    return formatListingPriceValue(price, intent, options);
 }
 
 function normalizeBrokerageType(value) {
@@ -200,6 +195,9 @@ function populateListingPriceFields(listing, displayField, unitField, hiddenFiel
     if (listing.intent === 'Rent') {
         unitField.value = 'k';
         displayField.value = String(price);
+    } else if (price >= 100_000) {
+        unitField.value = 'cr';
+        displayField.value = String(Number((price / 10_000_000).toFixed(2)));
     } else if (price >= 1) {
         unitField.value = 'cr';
         displayField.value = String(price);
@@ -746,7 +744,7 @@ function renderDirectoryAccount(role, signedIn) {
 
     if (!signedIn) {
         content.innerHTML = `
-            <p>Sign in or join ProjectX to get started.</p>
+            <p>Sign in or join Dhundho to get started.</p>
             <div class="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4 text-sm font-semibold">
                 ${link('login.html', 'Sign in')}
                 ${link('signup.html', 'Create account')}
@@ -805,7 +803,10 @@ async function checkAuth() {
     let role = localRole;
     if (!session && isGuestPage) {
         role = 'Guest';
-        // Do not write Guest to localStorage — session-only
+        // A saved role without an active Supabase session is stale. Clear it
+        // so public pages cannot render authenticated actions like Sign Out.
+        localStorage.removeItem('role');
+        localStorage.removeItem('employee_type');
     }
 
     if (session) {
@@ -860,7 +861,7 @@ async function checkAuth() {
             navigateTo(roleHomePage[role || 'Guest']);
         } else {
             if (typeof updateHeaderVisibility === 'function') {
-                updateHeaderVisibility();
+                updateHeaderVisibility(role || 'Guest');
             }
         }
     }
@@ -1448,8 +1449,9 @@ function initAppPage() {
     }
 
     // ── Global Header Visibility ──
-    updateHeaderVisibility = function() {
-        let currentRoleRaw = localStorage.getItem('role') || 'Guest';
+    updateHeaderVisibility = function(roleOverride) {
+        if (roleOverride !== undefined) verifiedHeaderRole = roleOverride || 'Guest';
+        let currentRoleRaw = verifiedHeaderRole;
         let currentRole = currentRoleRaw;
         if (currentRoleRaw) {
             currentRole = currentRoleRaw.charAt(0).toUpperCase() + currentRoleRaw.slice(1).toLowerCase();
@@ -1611,7 +1613,7 @@ function initAppPage() {
         initTouchDropdowns();
     }
 
-    updateHeaderVisibility();
+    updateHeaderVisibility('Guest');
 
 
     // ── Logout handled via account circle click ──
@@ -4879,11 +4881,34 @@ async function initBuyerListingsPage() {
 
     const cards = Array.from(document.querySelectorAll('.property-card'));
     const countText = document.getElementById('listings-count-text');
+    const pagination = document.getElementById('property-pagination');
+    const paginationPages = pagination?.querySelector('[data-pagination-pages]');
+    const pageSize = 12;
+    let currentPage = 1;
+    let filteredCards = [...cards];
+
+    const renderPagination = () => {
+        if (!pagination || !paginationPages) return;
+        const pageCount = Math.ceil(filteredCards.length / pageSize);
+        pagination.hidden = pageCount <= 1;
+        pagination.style.display = pageCount <= 1 ? 'none' : 'flex';
+        paginationPages.innerHTML = Array.from({ length: pageCount }, (_, index) => {
+            const page = index + 1;
+            const active = page === currentPage;
+            return `<button type="button" data-pagination-page="${page}" aria-label="Page ${page}" aria-current="${active ? 'page' : 'false'}" class="flex h-11 min-w-11 items-center justify-center rounded-full px-3 text-sm font-bold transition-all ${active ? 'bg-slate-900 text-white' : 'border border-slate-200 text-slate-600 hover:border-slate-900 hover:text-slate-900'}">${page}</button>`;
+        }).join('');
+        const previous = pagination.querySelector('[data-pagination-prev]');
+        const next = pagination.querySelector('[data-pagination-next]');
+        if (previous) previous.disabled = currentPage <= 1;
+        if (next) next.disabled = currentPage >= pageCount;
+    };
 
     // ── [Helper: Update Visible Count] ──
     const updateCount = () => {
-        const visibleCount = cards.filter(c => c.style.display !== 'none').length;
-        if (countText) countText.textContent = `Showing ${visibleCount} exceptional listings in Mumbai & Delhi`;
+        const total = filteredCards.length;
+        const start = total ? (currentPage - 1) * pageSize + 1 : 0;
+        const end = Math.min(currentPage * pageSize, total);
+        if (countText) countText.textContent = total ? `Showing ${start}–${end} of ${total} listings` : 'No listings match your filters';
     };
 
     // ── [Helper: Load Saved State] ──
@@ -4907,6 +4932,7 @@ async function initBuyerListingsPage() {
 
     // ── [Search & Filter Logic] ──
     const applyFilters = () => {
+        currentPage = 1;
         const query = document.getElementById('listing-search-input')?.value.toLowerCase() || '';
         const selectedTypes = Array.from(document.querySelectorAll('input[name="type"]:checked')).map(i => i.value);
         const minPrice = parseFloat(document.getElementById('price-min')?.value) || 0;
@@ -4918,7 +4944,7 @@ async function initBuyerListingsPage() {
         const availableFrom = document.getElementById('available-from-filter')?.value || '';
         const recentCutoff = recentDays ? Date.now() - recentDays * 86400000 : 0;
 
-        cards.forEach(card => {
+        filteredCards = cards.filter(card => {
             const title = card.dataset.title.toLowerCase();
             const location = card.dataset.location.toLowerCase();
             const type = card.dataset.type;
@@ -4935,13 +4961,13 @@ async function initBuyerListingsPage() {
             const matchesRecent = !recentDays || Date.parse(card.dataset.date || '') >= recentCutoff;
             const matchesAvailability = !availableFrom || (card.dataset.availableFrom && card.dataset.availableFrom >= availableFrom);
 
-            if (matchesIntent && matchesSearch && matchesType && matchesBeds && matchesBaths && matchesPrice && matchesRecent && matchesAvailability) {
-                card.style.display = 'block';
-            } else {
-                card.style.display = 'none';
-            }
+            return matchesIntent && matchesSearch && matchesType && matchesBeds && matchesBaths && matchesPrice && matchesRecent && matchesAvailability;
         });
+        currentPage = Math.min(currentPage, Math.max(1, Math.ceil(filteredCards.length / pageSize)));
+        const visibleCards = new Set(filteredCards.slice((currentPage - 1) * pageSize, currentPage * pageSize));
+        cards.forEach(card => { card.style.display = visibleCards.has(card) ? '' : 'none'; });
         updateCount();
+        renderPagination();
     };
 
     // ── [Sort Logic] ──
@@ -4957,7 +4983,10 @@ async function initBuyerListingsPage() {
         if (propertyGrid) {
             propertyGrid.innerHTML = '';
             sortedCards.forEach(c => propertyGrid.appendChild(c));
+            cards.splice(0, cards.length, ...sortedCards);
         }
+        currentPage = 1;
+        applyFilters();
     };
 
     // ── [Event Listeners] ──
@@ -5073,8 +5102,20 @@ async function initBuyerListingsPage() {
     });
 
     // ── [Pagination] ──
-    document.querySelectorAll('.pagination-btn').forEach(btn => {
-        btn.onclick = () => showToast('Pagination is demo-only in this build.');
+    pagination?.addEventListener('click', event => {
+        const pageButton = event.target.closest('[data-pagination-page]');
+        const previous = event.target.closest('[data-pagination-prev]');
+        const next = event.target.closest('[data-pagination-next]');
+        if (pageButton) currentPage = Number(pageButton.dataset.paginationPage);
+        else if (previous) currentPage = Math.max(1, currentPage - 1);
+        else if (next) currentPage = Math.min(Math.ceil(filteredCards.length / pageSize), currentPage + 1);
+        else return;
+
+        const visibleCards = new Set(filteredCards.slice((currentPage - 1) * pageSize, currentPage * pageSize));
+        cards.forEach(card => { card.style.display = visibleCards.has(card) ? '' : 'none'; });
+        updateCount();
+        renderPagination();
+        propertyGrid?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
     // Handle initial search & filters from URL
@@ -5262,36 +5303,10 @@ async function initBuyerSearchPage() {
         }
     });
 
-    // Coordinate mapping for listings missing exact lat/lng
-    const defaultCoordsMap = {
-        'marine drive': [18.9438, 72.8233],
-        'bkc': [19.0667, 72.8687],
-        'mumbai': [19.0760, 72.8777],
-        'bandra': [19.0596, 72.8295],
-        'powai': [19.1176, 72.9060],
-        'delhi': [28.6139, 77.2090],
-        'gurgaon': [28.4595, 77.0266],
-        'gurugram': [28.4595, 77.0266],
-        'vasant vihar': [28.5562, 77.1610],
-        'connaught place': [28.6315, 77.2167],
-        'saket': [28.5244, 77.2100],
-        'pune': [18.5204, 73.8567],
-        'hinjewadi': [18.5912, 73.7389],
-        'koregaon': [18.5362, 73.8940],
-        'bangalore': [12.9716, 77.5946]
-    };
-
-    function resolveCoords(l, index) {
-        if (l.lat !== null && l.lng !== null && !isNaN(parseFloat(l.lat)) && !isNaN(parseFloat(l.lng))) {
-            return { lat: parseFloat(l.lat), lng: parseFloat(l.lng) };
-        }
-        const locLower = (l.location || '').toLowerCase();
-        for (const [key, coords] of Object.entries(defaultCoordsMap)) {
-            if (locLower.includes(key)) {
-                return { lat: coords[0] + (index * 0.005), lng: coords[1] + (index * 0.005) };
-            }
-        }
-        return { lat: 19.0760 + ((index - 2) * 0.015), lng: 72.8777 + ((index - 2) * 0.015) };
+    function resolveCoords(l) {
+        const lat = Number.parseFloat(l.lat);
+        const lng = Number.parseFloat(l.lng);
+        return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
     }
 
     // Fetch active listings from Supabase
@@ -5337,38 +5352,21 @@ async function initBuyerSearchPage() {
         }
     }
 
-    let markersData = rawListings.map((l, index) => {
-        const coords = resolveCoords(l, index);
-        return {
-            ...l,
-            priceNum: parseFloat(l.price) || 0,
-            lat: coords.lat,
-            lng: coords.lng
-        };
+    const listingsWithoutCoordinates = rawListings.filter(listing => !resolveCoords(listing)).length;
+    let markersData = rawListings.flatMap(l => {
+        const coords = resolveCoords(l);
+        return coords ? [{ ...l, priceNum: parseFloat(l.price) || 0, lat: coords.lat, lng: coords.lng }] : [];
     });
 
     let mapMarkers = [];
     let activeCardId = null;
 
     function formatCardPrice(price, intent) {
-        const p = parseFloat(price);
-        if (intent === 'Rent') {
-            return `₹${p.toLocaleString('en-IN')}<span class="text-xs font-normal text-slate-500"> / mo</span>`;
-        }
-        if (p >= 1) {
-            return `₹${p} Cr`;
-        }
-        const lakhs = Math.round(p * 100);
-        return `₹${lakhs} Lakhs`;
+        return formatListingPrice(price, intent, { html: true });
     }
 
     function formatPinPrice(price, intent) {
-        const p = parseFloat(price);
-        if (intent === 'Rent') {
-            return `₹${p >= 1000 ? (p/1000).toFixed(0) + 'k' : p}`;
-        }
-        if (p >= 1) return `₹${p}Cr`;
-        return `₹${Math.round(p * 100)}L`;
+        return formatListingPriceValue(price, intent, { compact: true });
     }
 
     function getFilteredListings() {
@@ -5385,13 +5383,6 @@ async function initBuyerSearchPage() {
                 if (priceMin !== null && !isNaN(priceMin) && l.priceNum < priceMin) return false;
                 if (priceMax !== null && !isNaN(priceMax) && l.priceNum > priceMax) return false;
             }
-            if (currentQuery) {
-                const q = currentQuery.toLowerCase();
-                const match = (l.title && l.title.toLowerCase().includes(q)) ||
-                              (l.location && l.location.toLowerCase().includes(q)) ||
-                              (l.type && l.type.toLowerCase().includes(q));
-                if (!match) return false;
-            }
             return true;
         }).sort((a, b) => {
             if (sortMode === 'price-low') return a.priceNum - b.priceNum;
@@ -5404,11 +5395,15 @@ async function initBuyerSearchPage() {
         if (!gridContainer) return;
 
         if (filtered.length === 0) {
+            const missingCoordinatesNote = listingsWithoutCoordinates
+                ? `<p class="text-xs text-slate-400">${listingsWithoutCoordinates} listing${listingsWithoutCoordinates === 1 ? ' is' : 's are'} missing map coordinates and can’t be placed in this area.</p>`
+                : '';
             gridContainer.innerHTML = `
                 <div class="col-span-full py-16 text-center text-slate-500 space-y-3">
                     <span class="material-symbols-outlined text-[48px] text-slate-300">search_off</span>
                     <p class="text-base font-bold text-slate-700">No properties match your search criteria</p>
                     <p class="text-xs text-slate-400">Try adjusting your filters or map area.</p>
+                    ${missingCoordinatesNote}
                 </div>`;
             return;
         }
@@ -6042,41 +6037,17 @@ async function initBuyerMapPage() {
     // Load Listings from Supabase
     const listings = (await getListings()).filter(isBuyerVisibleListing);
     
-    const defaultCoordsMap = {
-        'marine drive': [18.9438, 72.8233],
-        'bkc': [19.0667, 72.8687],
-        'mumbai': [19.0760, 72.8777],
-        'bandra': [19.0596, 72.8295],
-        'powai': [19.1176, 72.9060],
-        'delhi': [28.6139, 77.2090],
-        'vasant vihar': [28.5562, 77.1610],
-        'connaught place': [28.6315, 77.2167],
-        'saket': [28.5244, 77.2100],
-        'pune': [18.5204, 73.8567],
-        'hinjewadi': [18.5912, 73.7389],
-        'koregaon': [18.5362, 73.8940],
-        'bangalore': [12.9716, 77.5946]
-    };
-
-    function resolveMapCoords(l, index) {
-        if (l.lat !== null && l.lng !== null && !isNaN(parseFloat(l.lat)) && !isNaN(parseFloat(l.lng))) {
-            return { lat: parseFloat(l.lat), lng: parseFloat(l.lng) };
-        }
-        const locLower = (l.location || '').toLowerCase();
-        for (const [key, coords] of Object.entries(defaultCoordsMap)) {
-            if (locLower.includes(key)) {
-                return { lat: coords[0] + (index * 0.005), lng: coords[1] + (index * 0.005) };
-            }
-        }
-        return { lat: 19.0760 + ((index - 2) * 0.015), lng: 72.8777 + ((index - 2) * 0.015) };
+    function resolveMapCoords(l) {
+        const lat = Number.parseFloat(l.lat);
+        const lng = Number.parseFloat(l.lng);
+        return Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
     }
 
-    const markersData = listings.map((l, index) => {
-        const c = resolveMapCoords(l, index);
-        return { ...l, lat: c.lat, lng: c.lng };
+    const withoutCoords = listings.filter(listing => !resolveMapCoords(listing));
+    const markersData = listings.flatMap(l => {
+        const coords = resolveMapCoords(l);
+        return coords ? [{ ...l, lat: coords.lat, lng: coords.lng }] : [];
     });
-
-    const withoutCoords = [];
 
     const markers = [];
     let activeListingId = null;
@@ -6825,7 +6796,7 @@ async function initBuyerDetailsPage() {
         }
 
         // Append "Admin Preview" tag next to logo
-        const logoContainer = Array.from(document.querySelectorAll('a')).find(a => a.textContent === 'ProjectX')?.parentElement;
+        const logoContainer = Array.from(document.querySelectorAll('a')).find(a => a.textContent === 'Dhundho')?.parentElement;
         if (logoContainer && !document.getElementById('admin-preview-tag')) {
             const adminTag = document.createElement('span');
             adminTag.id = 'admin-preview-tag';
@@ -7004,7 +6975,7 @@ async function initBuyerDetailsPage() {
             if (brokerProfile.full_name) {
                 brokerName = brokerProfile.full_name;
             }
-            brokerRole = brokerProfile.role || 'Broker, ProjectX';
+            brokerRole = brokerProfile.role || 'Broker, Dhundho';
             brokerImg = brokerProfile.avatar_url || MEDIA_PLACEHOLDER;
         }
     }

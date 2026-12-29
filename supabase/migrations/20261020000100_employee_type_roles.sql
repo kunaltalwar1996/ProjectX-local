@@ -211,7 +211,7 @@ BEGIN
       -- This is a normal profile INSERT, serialized so only one public signup
       -- can claim the initial Admin role. Later Admin accounts are provisioned
       -- through the authenticated Admin workflow.
-      PERFORM pg_advisory_xact_lock(hashtext('projectx:first-admin-profile'));
+      PERFORM pg_advisory_xact_lock(hashtext('dhundho:first-admin-profile'));
       IF EXISTS (SELECT 1 FROM public.profiles WHERE role = 'Admin') THEN
         RAISE EXCEPTION 'An Admin account already exists. Ask an Admin to provision staff access.';
       END IF;
@@ -248,7 +248,7 @@ BEGIN
   END IF;
 
   IF NEW.role = 'Admin' AND NEW.role IS DISTINCT FROM OLD.role AND NEW.id = auth.uid() THEN
-    PERFORM pg_advisory_xact_lock(hashtext('projectx:first-admin-profile'));
+    PERFORM pg_advisory_xact_lock(hashtext('dhundho:first-admin-profile'));
     IF EXISTS (SELECT 1 FROM public.profiles WHERE role = 'Admin') THEN
       RAISE EXCEPTION 'An Admin account already exists. Ask an Admin to provision staff access.';
     END IF;
@@ -286,7 +286,7 @@ DECLARE requested_type text;
 BEGIN
   requested_type := current_setting('estatepro.employee_type_target', true);
   IF NEW.role = 'Admin' AND NEW.role IS DISTINCT FROM OLD.role AND NEW.id = auth.uid() THEN
-    PERFORM pg_advisory_xact_lock(hashtext('projectx:first-admin-profile'));
+    PERFORM pg_advisory_xact_lock(hashtext('dhundho:first-admin-profile'));
     IF EXISTS (SELECT 1 FROM public.profiles WHERE role = 'Admin') THEN
       RAISE EXCEPTION 'An Admin account already exists. Ask an Admin to provision staff access.';
     END IF;

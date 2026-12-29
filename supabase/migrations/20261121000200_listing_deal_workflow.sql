@@ -266,7 +266,7 @@ BEGIN
     lease_end_on = lease_end, updated_at = now()
   WHERE id = p_deal_id;
 
-  PERFORM set_config('projectx.deal_confirmation_id', p_deal_id::text, true);
+  PERFORM set_config('dhundho.deal_confirmation_id', p_deal_id::text, true);
   UPDATE public.listings SET status = final_listing_status, updated_at = now()
   WHERE id = deal_row.listing_id;
 
@@ -357,7 +357,7 @@ BEGIN
 
   IF NEW.status IS DISTINCT FROM OLD.status THEN
     IF NEW.status IN ('Sold', 'Rented') AND actor_role = 'Employee 1' THEN
-      confirmation_id := current_setting('projectx.deal_confirmation_id', true);
+      confirmation_id := current_setting('dhundho.deal_confirmation_id', true);
       IF confirmation_id IS NULL OR NOT EXISTS (
         SELECT 1 FROM public.listing_deals d
         WHERE d.id::text = confirmation_id AND d.listing_id = OLD.id

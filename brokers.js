@@ -54,7 +54,9 @@ function render(brokers) {
       ? `<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700" title="Identity Verified Broker">
            <span class="material-symbols-outlined text-[13px] text-emerald-600">verified</span> Verified
          </span>`
-      : '';
+      : `<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600" title="Identity Not Verified">
+           <span class="material-symbols-outlined text-[13px] text-slate-500">remove_moderator</span> Not Verified
+         </span>`;
 
     const agencyHtml = broker.agency_name
       ? `<p class="truncate text-xs font-medium text-slate-500">${escapeHtml(broker.agency_name)}</p>`

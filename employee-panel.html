@@ -289,6 +289,7 @@
 </div>
 <script type="module">
 import { supabase } from './lib/supabase.js';
+import { formatListingPrice } from './lib/price-format.js';
 
 function showEmployeeToast(msg, isError = false) {
   let t = document.getElementById('employee-toast');
@@ -520,11 +521,7 @@ async function loadReviewQueue() {
     }
 
     container.innerHTML = listings.map(lst => {
-      const priceStr = new Intl.NumberFormat('en-IN', {
-        style: 'currency',
-        currency: 'INR',
-        maximumFractionDigits: 0
-      }).format(lst.price);
+      const priceStr = formatListingPrice(lst.price, lst.intent);
 
       const imageSrc = lst.img || 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80';
       const timeStr = new Date(lst.created_at).toLocaleDateString() + ' ' + new Date(lst.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });

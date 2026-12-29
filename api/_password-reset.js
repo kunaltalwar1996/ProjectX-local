@@ -95,9 +95,9 @@ async function sendOtpEmail(config, email, otp) {
   await mailer.sendMail({
     from: config.from,
     to: email,
-    subject: 'Your ProjectX password reset code',
-    text: `Your ProjectX password reset code is ${otp}. It expires in 3 minutes. If you did not request this, you can ignore this email.`,
-    html: `<div style="background:#f8fafc;padding:32px;font-family:Arial,sans-serif;color:#0f172a"><div style="max-width:520px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:32px"><div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#4f46e5;text-transform:uppercase">ProjectX account security</div><h1 style="font-size:24px;margin:14px 0 8px">Reset your password</h1><p style="font-size:15px;line-height:1.6;color:#475569">Enter this one-time code to choose a new password. It expires in <strong>3 minutes</strong>.</p><div style="margin:24px 0;padding:18px;border-radius:14px;background:#eef2ff;text-align:center;font-size:34px;font-weight:800;letter-spacing:10px;color:#1e1b4b">${otp}</div><p style="font-size:13px;color:#64748b">If you did not request this reset, ignore this email. Your password will not change.</p></div></div>`
+    subject: 'Your Dhundho password reset code',
+    text: `Your Dhundho password reset code is ${otp}. It expires in 3 minutes. If you did not request this, you can ignore this email.`,
+    html: `<div style="background:#f8fafc;padding:32px;font-family:Arial,sans-serif;color:#0f172a"><div style="max-width:520px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:32px"><div style="font-size:12px;font-weight:700;letter-spacing:2px;color:#4f46e5;text-transform:uppercase">Dhundho account security</div><h1 style="font-size:24px;margin:14px 0 8px">Reset your password</h1><p style="font-size:15px;line-height:1.6;color:#475569">Enter this one-time code to choose a new password. It expires in <strong>3 minutes</strong>.</p><div style="margin:24px 0;padding:18px;border-radius:14px;background:#eef2ff;text-align:center;font-size:34px;font-weight:800;letter-spacing:10px;color:#1e1b4b">${otp}</div><p style="font-size:13px;color:#64748b">If you did not request this reset, ignore this email. Your password will not change.</p></div></div>`
   });
 }
 
