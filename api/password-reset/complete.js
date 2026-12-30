@@ -1,6 +1,8 @@
+const { applyApiMiddleware } = require('../_middleware');
 const { sendJson, readBody, getConfig, normalizeEmail, hashOtp, serviceHeaders, supabaseRpc } = require('../_password-reset');
 
 module.exports = async function handler(req, res) {
+  if (!applyApiMiddleware(req, res, { limit: 20 })) return;
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Use POST to reset the password.' });
   try {
     const body = await readBody(req);

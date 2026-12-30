@@ -9,12 +9,14 @@ const {
   signedUrlFromStorageResponse,
   writeAuditEvent
 } = require('../_broker-identity');
+const { applyApiMiddleware } = require('../_middleware');
 
 function normalizeId(value) {
   return typeof value === 'string' ? value.toLowerCase() : '';
 }
 
 module.exports = async function handler(req, res) {
+  if (!applyApiMiddleware(req, res, { limit: 60 })) return;
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Use POST to access a verification document.' });
   try {
     const config = getConfig();

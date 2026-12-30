@@ -1130,8 +1130,8 @@ function initAppPage() {
             };
             const requestCode = async (isResend = false) => {
                 const email = emailInput.value.trim().toLowerCase();
-                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                    setResetMessage('error', 'Enter a valid email address.');
+                if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:gmail\.com|googlemail\.com|outlook\.com|hotmail\.com|live\.com|yahoo\.com|yahoo\.co\.in)$/i.test(email)) {
+                    setResetMessage('error', 'Use a valid Gmail, Outlook, Hotmail, Live, or Yahoo email address.');
                     emailInput.focus();
                     return;
                 }
@@ -1294,6 +1294,13 @@ function initAppPage() {
                     return;
                 }
 
+                const normalizedEmail = email.trim().toLowerCase();
+                const allowedEmail = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:gmail\.com|googlemail\.com|outlook\.com|hotmail\.com|live\.com|yahoo\.com|yahoo\.co\.in)$/i.test(normalizedEmail);
+                if (!allowedEmail) {
+                    showToast('Use a valid Gmail, Outlook, Hotmail, Live, or Yahoo email address.');
+                    return;
+                }
+
                 if (isSignUp && !name) {
                     showToast('Please enter your name to create an account.');
                     return;
@@ -1313,7 +1320,7 @@ function initAppPage() {
                             throw new Error('Employee accounts are created by an Admin from Admin Panel → Create Staff Account.');
                         }
                         const { data, error } = await supabase.auth.signUp({
-                            email,
+                            email: normalizedEmail,
                             password,
                             options: { data: { full_name: name } }
                         });
@@ -1352,7 +1359,7 @@ function initAppPage() {
                         updateUI();
                     } else {
                         const { data, error } = await supabase.auth.signInWithPassword({
-                            email,
+                            email: normalizedEmail,
                             password
                         });
                         if (error) throw error;

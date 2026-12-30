@@ -1,7 +1,9 @@
 const crypto = require('node:crypto');
+const { applyApiMiddleware } = require('../_middleware');
 const { sendJson, readBody, getConfig, normalizeEmail, hashOtp, supabaseRpc, sendOtpEmail } = require('../_password-reset');
 
 module.exports = async function handler(req, res) {
+  if (!applyApiMiddleware(req, res, { limit: 10 })) return;
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Use POST to request a reset code.' });
   try {
     const body = await readBody(req);

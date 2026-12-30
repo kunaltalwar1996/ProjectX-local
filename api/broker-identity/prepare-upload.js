@@ -8,10 +8,12 @@ const {
   readBody,
   sendJson
 } = require('../_broker-identity');
+const { applyApiMiddleware } = require('../_middleware');
 
 const allowedMimeTypes = new Set(['application/pdf', 'image/jpeg', 'image/png']);
 
 module.exports = async function handler(req, res) {
+  if (!applyApiMiddleware(req, res, { limit: 60 })) return;
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Use POST to prepare a document upload.' });
   try {
     const config = getConfig();

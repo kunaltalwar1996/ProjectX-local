@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const nodemailer = require('nodemailer');
+const { isAllowedEmail } = require('./_middleware');
 
 function sendJson(res, status, body) {
   res.statusCode = status;
@@ -38,7 +39,7 @@ function getConfig() {
 
 function normalizeEmail(value) {
   const email = String(value || '').trim().toLowerCase();
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+  if (!isAllowedEmail(email)) return null;
   return email;
 }
 
