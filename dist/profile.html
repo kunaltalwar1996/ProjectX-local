@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8" />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-  <title>My Profile — ProjectX</title>
-  <meta name="description" content="Manage your ProjectX buyer profile, personal details, and preferences." />
+  <title>My Profile â€” Dhundho</title>
+  <meta name="description" content="Manage your Dhundho buyer profile, personal details, and preferences." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -59,10 +59,26 @@
     .stat-card:hover {
       box-shadow: 0 4px 20px rgba(0,0,0,0.08);
     }
+    html.identity-review-route #profile-page-header,
+    html.identity-review-route #broker-referral-program,
+    html.identity-review-route #profile-layout {
+      display: none !important;
+    }
+    html.identity-review-route #identity-review-page {
+      display: block !important;
+    }
   </style>
-  <script type="module" crossorigin src="/assets/profile-pO4MZNql.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/auth-DcLphbjy.js">
-  <link rel="stylesheet" crossorigin href="/assets/style-DtGEKwrx.css">
+  <script>
+    if (new URLSearchParams(window.location.search).has('reviewSubmission')) {
+      document.documentElement.classList.add('identity-review-route');
+    }
+  </script>
+  <script type="module" crossorigin src="/assets/profile-B5O12bpR.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/shared-footer-BiJucIKU.js">
+  <link rel="modulepreload" crossorigin href="/assets/auth-6tfD04vO.js">
+  <link rel="modulepreload" crossorigin href="/assets/broker-identity-service-oIsoo7vn.js">
+  <link rel="modulepreload" crossorigin href="/assets/broker-service-DonemXwe.js">
+  <link rel="stylesheet" crossorigin href="/assets/shared-footer-BU8H4HeW.css">
 </head>
 
 <body class="estate-admin-theme bg-background text-on-background font-['Outfit'] antialiased min-h-screen flex flex-col">
@@ -72,30 +88,15 @@
     <div class="max-w-[1280px] mx-auto px-6 w-full flex items-center justify-between gap-8">
       <!-- Brand -->
       <div class="flex items-center gap-2">
-        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">ProjectX</a>
+        <a href="/index.html" class="text-xl font-black tracking-tighter text-slate-900">Dhundho</a>
       </div>
       <!-- Navigation Links -->
       <div class="hidden md:flex items-center gap-8" id="nav-links-container">
         <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
           href="/map.html">Search Your Home</a>
 
-        <!-- Services Dropdown -->
-        <div class="relative group">
-          <button class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1 flex items-center gap-1">
-            Services
-            <span class="material-symbols-outlined text-[16px]">expand_more</span>
-          </button>
-          <div class="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">sell</span>
-              Sell Property
-            </a>
-            <a href="/sell.html" class="flex items-center gap-3 px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors border-t border-slate-100">
-              <span class="material-symbols-outlined text-[18px] text-slate-400">home</span>
-              Rent Your Property
-            </a>
-          </div>
-        </div>
+        <a class="text-[13px] font-bold text-slate-500 hover:text-slate-900 transition-colors uppercase tracking-widest pb-1"
+          href="/brokers.html">Top Brokers</a>
       </div>
       <!-- Trailing Actions -->
       <div class="flex items-center gap-4">
@@ -113,7 +114,7 @@
   <main class="flex-1 max-w-container-max mx-auto w-full px-6 md:px-10 pt-28 pb-16">
 
     <!-- Page Header -->
-    <div class="mb-10">
+    <div id="profile-page-header" class="mb-10">
       <a id="back-link" href="/index.html" class="inline-flex items-center gap-1.5 text-slate-400 hover:text-slate-900 transition-colors text-sm font-medium mb-6 group">
         <span class="material-symbols-outlined text-[18px] group-hover:-translate-x-0.5 transition-transform">arrow_back</span>
         Back to Home
@@ -122,7 +123,81 @@
       <p class="text-slate-500 mt-1 font-medium">Manage your personal information and account settings.</p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <section id="broker-referral-program" class="hidden w-full max-w-4xl mx-auto mb-8 bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="min-w-0">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <span class="material-symbols-outlined text-cyan-700">share_reviews</span>
+            Broker Referral Program
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">Share your referral link with clients and track your referrals.</p>
+        </div>
+        <div class="flex items-center gap-2 w-full md:max-w-[420px] min-w-0">
+          <input type="text" id="referral-link-input" readonly value="Loading..." aria-label="Your broker referral link"
+            class="flex-1 w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs font-mono text-slate-600 focus:outline-none min-w-0 truncate">
+          <button type="button" id="copy-referral-btn"
+            class="bg-slate-900 text-white px-3 py-2 rounded-lg font-bold text-xs hover:bg-slate-800 transition-colors uppercase tracking-wider whitespace-nowrap flex items-center gap-1.5 active:scale-95">
+            <span class="material-symbols-outlined text-[16px]">content_copy</span>
+            Copy Link
+          </button>
+        </div>
+      </div>
+      <div id="referrals-stat-container" class="mt-3 border-t border-slate-100 pt-3 flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+        <span>Total Invited: <strong id="invited-count" class="text-slate-900">0</strong></span>
+        <span>Active Referrals: <strong id="active-referred-count" class="text-slate-900">0</strong></span>
+      </div>
+    </section>
+
+    <section id="identity-review-page" class="hidden mx-auto w-full max-w-4xl space-y-5">
+      <a id="identity-review-back-link" href="/employee-2.html" class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 hover:text-slate-900">
+        <span class="material-symbols-outlined text-lg">arrow_back</span>
+        Back to review queue
+      </a>
+      <div>
+        <h1 id="identity-review-page-title" class="text-2xl font-black text-slate-900">Broker Identity Review</h1>
+        <p class="mt-1 text-sm text-slate-500">Review the submitted document before approving or declining verification.</p>
+      </div>
+      <section id="review-access-notice" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-6 text-amber-950 shadow-sm" role="alert" aria-live="assertive">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-2xl text-amber-700">lock</span>
+          <div>
+            <h2 class="text-lg font-bold">Verification review unavailable</h2>
+            <p id="review-access-notice-text" class="mt-1 text-sm text-amber-900">We could not verify access to this review. No document has been displayed.</p>
+          </div>
+        </div>
+      </section>
+
+      <div id="broker-identity-review-card" class="rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
+        <div class="mb-4">
+          <h2 id="identity-review-document-title" class="text-lg font-bold text-slate-900">Verification Document</h2>
+          <p id="identity-review-status" class="mt-1 text-sm text-slate-500">Checking access and loading document…</p>
+        </div>
+        <div id="identity-review-loading" class="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold text-slate-600" role="status" aria-live="polite">
+          <span class="material-symbols-outlined animate-spin text-3xl text-indigo-600">progress_activity</span>
+          <span>Loading secure document preview…</span>
+        </div>
+        <div id="identity-review-preview" class="hidden space-y-3">
+          <p id="identity-review-load-error" class="hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" role="status">
+            The preview could not be loaded. Open the document in a new tab to review it.
+          </p>
+          <iframe id="identity-review-frame" title="Broker identity verification document" class="hidden h-[70vh] min-h-96 w-full rounded-xl border border-slate-200 bg-slate-50"></iframe>
+          <a id="identity-review-open-link" class="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" target="_blank" rel="noopener noreferrer">
+            <span class="material-symbols-outlined text-base">open_in_new</span>
+            Open document in a new tab
+          </a>
+          <div id="identity-review-actions" class="flex flex-wrap gap-3 border-t border-slate-200 pt-4">
+            <button id="identity-review-approve" type="button" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60">
+              Approve &amp; Verify
+            </button>
+            <button id="identity-review-reject" type="button" class="rounded-lg border border-rose-300 px-4 py-2 text-sm font-bold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60">
+              Decline
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="profile-layout" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
       <!-- Left: Avatar & Stats -->
       <div class="lg:col-span-1 space-y-6">
@@ -138,13 +213,22 @@
             </div>
           </div>
           <input type="file" id="avatar-file-input" class="hidden" accept="image/*" />
-          <h2 id="profile-display-name" class="text-xl font-black text-slate-900 mb-1">—</h2>
-          <p id="profile-display-email" class="text-sm text-slate-400 font-medium mb-4">—</p>
-          <span id="profile-display-role" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-widest rounded-full px-3 py-1.5">
-            <span class="material-symbols-outlined text-[14px]">verified_user</span>
-            Buyer
-          </span>
+          <h2 id="profile-display-name" class="text-xl font-black text-slate-900 mb-1">â€”</h2>
+          <p id="profile-display-email" class="text-sm text-slate-400 font-medium mb-4">â€”</p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span id="profile-display-role" class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-600 text-[11px] font-bold uppercase tracking-widest rounded-full px-3 py-1.5">
+              <span class="material-symbols-outlined text-[14px]">verified_user</span>
+              Buyer
+            </span>
+            <span id="broker-verification-badge" class="hidden items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"></span>
+          </div>
         </div>
+
+        <section id="profile-rating-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm" aria-label="Profile ratings">
+          <h3 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-3">Ratings</h3>
+          <div class="flex items-center gap-2"><span id="profile-rating-average" class="text-3xl font-black text-slate-900">0.0</span><span id="profile-rating-stars" class="text-amber-500 text-xl" aria-label="0 out of 5 stars">☆☆☆☆☆</span><span id="profile-rating-total" class="text-sm text-slate-500">(0)</span></div>
+          <div id="profile-rating-breakdown" class="mt-4 space-y-2"></div>
+        </section>
 
         <!-- Stats Card -->
         <div id="activity-card" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
@@ -169,7 +253,7 @@
                 <span class="material-symbols-outlined text-[18px] text-slate-400">calendar_month</span>
                 Member Since
               </span>
-              <span id="stat-joined" class="text-sm font-black text-slate-900">—</span>
+              <span id="stat-joined" class="text-sm font-black text-slate-900">â€”</span>
             </div>
           </div>
         </div>
@@ -203,23 +287,26 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label class="profile-label" for="field-name">Full Name</label>
+              <label class="profile-label" for="field-name">Full Name: </label>
               <input class="profile-input" id="field-name" type="text" placeholder="Your full name" disabled />
             </div>
             <div>
-              <label class="profile-label" for="field-email">Email Address</label>
+              <label class="profile-label" for="field-email">Email Address: </label>
               <input class="profile-input" id="field-email" type="email" placeholder="you@example.com" disabled />
             </div>
             <div>
-              <label class="profile-label" for="field-phone">Phone Number</label>
+              <label class="profile-label" for="field-phone">Phone Number: </label>
               <input class="profile-input" id="field-phone" type="tel" placeholder="+91 98765 43210" disabled />
             </div>
             <div>
-              <label class="profile-label" for="field-city">City</label>
-              <input class="profile-input" id="field-city" type="text" placeholder="e.g. Mumbai" disabled />
+              <label class="profile-label" for="field-city">City: </label>
+              <div class="relative">
+                <input class="profile-input" id="field-city" type="text" placeholder="e.g. Mumbai" disabled autocomplete="off" />
+                <div id="field-city-results" class="absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-slate-200 hidden flex-col max-h-48 overflow-y-auto z-50"></div>
+              </div>
             </div>
             <div class="md:col-span-2">
-              <label class="profile-label" for="field-bio">About</label>
+              <label class="profile-label" for="field-bio">About: </label>
               <textarea class="profile-input resize-none h-24" id="field-bio" placeholder="A short bio about yourself..." disabled></textarea>
             </div>
           </div>
@@ -245,21 +332,21 @@
               <label class="profile-label" for="pref-type">Property Type</label>
               <select class="profile-input" id="pref-type">
                 <option value="">No preference</option>
-                <option value="apartment">Apartment</option>
-                <option value="house">House / Villa</option>
-                <option value="plot">Plot / Land</option>
-                <option value="commercial">Commercial</option>
+                <option value="Apartment/ High Rise">Apartment/ High Rise</option>
+                <option value="Builder Floor/ Low Rise">Builder Floor/ Low Rise</option>
+                <option value="Bungalow/ Villa">Bungalow/ Villa</option>
+                <option value="Office/Commercial">Office/Commercial</option>
               </select>
             </div>
             <div>
               <label class="profile-label" for="pref-budget">Max Budget</label>
               <select class="profile-input" id="pref-budget">
                 <option value="">No preference</option>
-                <option value="50">Up to ₹50 Lakhs</option>
-                <option value="100">Up to ₹1 Crore</option>
-                <option value="200">Up to ₹2 Crores</option>
-                <option value="500">Up to ₹5 Crores</option>
-                <option value="999">₹5 Crores+</option>
+                <option value="50">Up to â‚¹50 Lakhs</option>
+                <option value="100">Up to â‚¹1 Crore</option>
+                <option value="200">Up to â‚¹2 Crores</option>
+                <option value="500">Up to â‚¹5 Crores</option>
+                <option value="999">â‚¹5 Crores+</option>
               </select>
             </div>
             <div>
@@ -303,11 +390,40 @@
             </div>
             <div>
               <label class="profile-label" for="field-experience">Years of Experience</label>
-              <input class="profile-input" id="field-experience" type="number" placeholder="e.g. 5" min="0" />
+              <input class="profile-input" id="field-experience" type="number" placeholder="e.g. 5" min="0" max="32767" step="1" inputmode="numeric" />
             </div>
             <div class="md:col-span-2">
-              <label class="profile-label" for="field-areas">Areas of Operation</label>
-              <input class="profile-input" id="field-areas" type="text" placeholder="e.g. Bandra, Juhu, Andheri" />
+              <fieldset>
+                <legend class="profile-label">Areas of Operation</legend>
+                <p class="text-xs text-slate-400 font-medium mb-3">Select every location where you actively serve clients.</p>
+                <div id="areas-of-operation-options" class="grid grid-cols-2 md:grid-cols-3 gap-3" aria-describedby="areas-of-operation-help">
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Gurugram" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Gurugram
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Faridabad" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Faridabad
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Mumbai" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Mumbai
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Noida" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Noida
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Ghaziabad" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Ghaziabad
+                  </label>
+                  <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-semibold text-slate-700 cursor-pointer hover:border-slate-300">
+                    <input type="checkbox" name="areas-of-operation" value="Delhi" class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                    Delhi
+                  </label>
+                </div>
+                <span id="areas-of-operation-help" class="sr-only">Choose zero or more approved areas of operation.</span>
+              </fieldset>
             </div>
           </div>
           <div class="mt-6">
@@ -318,6 +434,59 @@
           </div>
         </div>
 
+        <!-- Broker Identity Verification (Broker specific) -->
+        <div id="broker-identity-card" class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 hidden">
+          <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h3 class="heading-md">Broker Identity Verification</h3>
+                <span id="identity-status-pill" class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold bg-slate-100 text-slate-700">
+                  Not Submitted
+                </span>
+              </div>
+              <p class="text-sm text-slate-400 font-medium mt-0.5">Submit official government identification to earn the Verified Broker badge.</p>
+            </div>
+          </div>
+
+          <!-- Dynamic Status / Rejection Box -->
+          <div id="identity-status-box" class="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-700">
+            Loading verification status…
+          </div>
+
+          <!-- Verification Upload Form -->
+          <form id="identity-upload-form" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label class="profile-label">Document Type</label>
+                <input id="identity-doc-type" type="hidden" value="Aadhaar" />
+                <p class="profile-input">Aadhaar Card</p>
+              </div>
+              <div>
+                <label class="profile-label" for="identity-file-input">Document File</label>
+                <input type="file" id="identity-file-input" accept=".pdf,.jpeg,.jpg,.png,application/pdf,image/jpeg,image/png" class="profile-input text-xs pt-2.5" />
+                <p class="mt-1 text-xs text-slate-400">Accepted: PDF, JPEG, PNG (max 10 MB). Stored securely in private document storage.</p>
+              </div>
+            </div>
+
+            <!-- Upload progress bar -->
+            <div id="identity-upload-progress" class="hidden space-y-1.5 pt-2">
+              <div class="flex justify-between text-xs font-semibold text-slate-600">
+                <span id="identity-progress-text">Uploading…</span>
+                <span id="identity-progress-pct">0%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div id="identity-progress-bar" class="h-full bg-indigo-600 transition-all duration-300 w-0"></div>
+              </div>
+            </div>
+
+            <div class="pt-2">
+              <button id="btn-submit-identity" type="submit" class="btn-primary py-3 px-6 text-sm gap-2 hidden">
+                <span class="material-symbols-outlined text-[18px]">verified_user</span>
+                <span id="btn-submit-identity-text">Submit for Verification</span>
+              </button>
+            </div>
+          </form>
+        </div>
 
         <!-- Broker Actions Placeholder -->
         <div id="broker-actions-container" class="space-y-6"></div>
